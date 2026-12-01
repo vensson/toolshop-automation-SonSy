@@ -1,58 +1,150 @@
+
 # Toolshop Automation Testing – SonSy
 
-![CI](https://github.com/vensson/toolshop-automation-SonSy/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/vensson/toolshop-automation-SonSy/actions/workflows/ci.yml/badge.svg)](https://github.com/vensson/toolshop-automation-SonSy/actions)
+
+Dự án kiểm thử tự động website Toolshop bằng Python, Pytest và Playwright.
+
+**Nhóm:** SonSy  
+**Giai đoạn:** Sprint 2B & Sprint 3  
+**Repository:** https://github.com/vensson/toolshop-automation-SonSy
+
+---
 
 ## 1. Giới thiệu dự án
 
-Dự án **Toolshop Automation Testing** được xây dựng nhằm thực hành kiểm thử tự động website Toolshop bằng Python, Pytest và Playwright.
+Toolshop Automation Testing là dự án thực hành kiểm thử tự động website thương mại điện tử Toolshop.
 
-Trong Sprint 2B, nhóm tập trung vào việc áp dụng **Behavior-Driven Development (BDD)**, triển khai **Continuous Integration (CI)** bằng GitHub Actions và kiểm thử trên nhiều trình duyệt.
+Dự án áp dụng các kỹ thuật:
 
-## 2. Mục tiêu Sprint 2B
+- Kiểm thử giao diện người dùng (UI Testing).
+- Kiểm thử API (API Testing).
+- Kiểm thử theo hành vi (BDD).
+- Page Object Model (POM).
+- Kiểm thử hồi quy (Regression Testing).
+- Tích hợp liên tục (Continuous Integration).
+- Phân tích lỗi bằng Playwright Trace và báo cáo HTML.
 
-- Xây dựng kịch bản kiểm thử theo cú pháp Gherkin.
-- Sử dụng `pytest-bdd` để liên kết kịch bản với mã kiểm thử Python.
-- Kiểm tra phép tính giá sản phẩm trong giỏ hàng với nhiều số lượng khác nhau.
-- Sử dụng Page Object Model (POM) để tổ chức mã nguồn.
-- Thiết lập môi trường Toolshop bằng Docker Compose.
-- Tự động chạy kiểm thử trên Chromium, Firefox và WebKit.
-- Thu thập báo cáo và Playwright Trace phục vụ phân tích lỗi.
+Trong Sprint 2B, nhóm tập trung xây dựng kịch bản BDD, triển khai CI và kiểm thử đa trình duyệt.
+
+Trong Sprint 3, nhóm mở rộng quy trình bằng cách chạy cùng bộ kiểm thử trên hai môi trường PROD và BUGGY nhằm phát hiện và báo cáo các lỗi chức năng.
+
+## 2. Thành viên và phân công
+
+| Thành viên | Vai trò được phân công |
+|---|---|
+| Phan Văn Sơn | Phát triển test tự động, BDD, cấu hình CI, chạy kiểm thử PROD và BUGGY |
+| Sỹ | Rà soát test case, phân tích lỗi nghiệp vụ, kiểm tra báo cáo và minh chứng |
+
+Bảng trên thể hiện phân công trách nhiệm của nhóm. Tiến độ và đóng góp thực tế được ghi nhận thông qua Git và Pull Request.
 
 ## 3. Công nghệ sử dụng
 
 | Công nghệ | Vai trò |
 |---|---|
-| Python | Ngôn ngữ lập trình |
+| Python | Ngôn ngữ lập trình kiểm thử |
 | Pytest | Framework kiểm thử |
 | Playwright | Tự động hóa trình duyệt |
-| pytest-bdd | Viết và thực thi kịch bản BDD |
-| Page Object Model | Tổ chức mã kiểm thử |
+| pytest-bdd | Triển khai kịch bản BDD |
+| Gherkin | Mô tả hành vi kiểm thử |
+| Page Object Model | Tổ chức và tái sử dụng mã kiểm thử |
 | Docker Compose | Khởi chạy môi trường Toolshop |
-| GitHub Actions | Tự động hóa quy trình CI |
-| Playwright Trace Viewer | Phân tích quá trình chạy test |
+| GitHub Actions | Tự động hóa CI |
+| pytest-html | Tạo báo cáo HTML |
+| Playwright Trace Viewer | Phân tích quá trình thực thi test |
+| Git và GitHub | Quản lý phiên bản và cộng tác |
 
-## 4. Nội dung kiểm thử BDD
+---
 
-Nhóm xây dựng kịch bản **Scenario Outline** để kiểm tra giá sản phẩm trong giỏ hàng.
+# PHẦN I – SPRINT 2B
 
-Quy trình kiểm thử:
+## 4. Mục tiêu Sprint 2B
+
+Sprint 2B tập trung vào:
+
+1. Xây dựng kịch bản kiểm thử theo cú pháp Gherkin.
+2. Sử dụng pytest-bdd để liên kết kịch bản với Python.
+3. Kiểm tra thành tiền sản phẩm với nhiều số lượng khác nhau.
+4. Áp dụng Page Object Model.
+5. Thiết lập môi trường bằng Docker Compose.
+6. Chạy kiểm thử trên Chromium, Firefox và WebKit.
+7. Thu thập báo cáo HTML và Playwright Trace.
+
+## 5. Nội dung kiểm thử BDD
+
+Nhóm sử dụng Scenario Outline để kiểm tra thành tiền của sản phẩm Claw Hammer trong giỏ hàng.
+
+### Quy trình kiểm thử
 
 1. Truy cập danh sách sản phẩm.
 2. Chọn sản phẩm Claw Hammer.
-3. Thêm sản phẩm vào giỏ hàng với số lượng tương ứng.
-4. Kiểm tra tên sản phẩm trong giỏ hàng.
-5. Kiểm tra tổng tiền theo công thức:
+3. Chọn số lượng sản phẩm.
+4. Thêm sản phẩm vào giỏ hàng.
+5. Kiểm tra tên, số lượng và giá.
+6. So sánh thành tiền thực tế với giá trị mong đợi.
+
+Công thức kiểm tra:
 
 **Thành tiền = Đơn giá × Số lượng**
 
-Các trường hợp kiểm thử:
+### Các trường hợp BDD
 
-| Test case | Sản phẩm | Số lượng |
-|---|---|---|
-| BDD-01 | Claw Hammer | 1 |
-| BDD-02 | Claw Hammer | 2 |
+| Test case | Sản phẩm | Số lượng | Thành tiền mong đợi |
+|---|---|---:|---:|
+| BDD-01 | Claw Hammer | 1 | $11.48 |
+| BDD-02 | Claw Hammer | 2 | $22.96 |
 
-## 5. Hướng dẫn cài đặt và chạy kiểm thử
+### Kết quả Sprint 2B
+
+| Hạng mục | Kết quả |
+|---|---|
+| Bộ kiểm thử | 26 PASSED |
+| Kịch bản BDD | 2 PASSED trong lần chạy toàn bộ |
+| CI đa trình duyệt | Có minh chứng ba job thành công |
+
+Một lần chạy riêng bộ BDD từng gặp timeout khi tải trang. Kết quả này được ghi nhận trong Pull Request để theo dõi.
+
+### Minh chứng Sprint 2B
+
+**GitHub Actions – Ba trình duyệt thành công**
+
+![CI Green](docs/screenshots/ci-green.png)
+
+**Playwright Trace Viewer**
+
+![Trace Viewer](docs/screenshots/trace-viewer.png)
+
+**Pull Request Sprint 2B:**
+
+[PR #3 – BDD and CI Workflow](https://github.com/vensson/toolshop-automation-SonSy/pull/3)
+
+---
+
+# PHẦN II – SPRINT 3
+
+## 6. Mục tiêu Sprint 3
+
+Sprint 3 tập trung vào kiểm thử hồi quy và phát hiện lỗi trên phiên bản BUGGY của Toolshop.
+
+Các mục tiêu chính:
+
+1. Giữ nguyên bộ kiểm thử đã xây dựng.
+2. Chạy bộ kiểm thử trên PROD.
+3. Chạy cùng bộ kiểm thử trên BUGGY.
+4. So sánh kết quả giữa hai môi trường.
+5. Phân tích các trường hợp thất bại.
+6. Ghi nhận lỗi và ảnh minh chứng.
+7. Hoàn thiện tài liệu và minh chứng sử dụng AI.
+
+Nguyên tắc đánh giá lỗi:
+
+- Test tương ứng PASS trên PROD.
+- Test FAIL trên BUGGY.
+- Có bằng chứng thực tế.
+- Lỗi phải phản ánh sai lệch chức năng hoặc quy tắc nghiệp vụ.
+- Nhiều test phát hiện cùng một nguyên nhân chỉ được tính là một lỗi độc lập.
+
+## 7. Hướng dẫn cài đặt và chạy kiểm thử
 
 ### Bước 1: Clone repository
 
@@ -61,154 +153,300 @@ git clone https://github.com/vensson/toolshop-automation-SonSy.git
 cd toolshop-automation-SonSy
 ```
 
-### Bước 2: Cài đặt thư viện
+### Bước 2: Tạo môi trường Python
 
-```bash
+Trên Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+### Bước 3: Cài đặt thư viện
+
+```powershell
 python -m pip install -r requirements.txt
 ```
 
-### Bước 3: Cài đặt trình duyệt Playwright
+### Bước 4: Cài đặt trình duyệt Playwright
 
-```bash
+```powershell
 python -m playwright install
 ```
 
-### Bước 4: Cấu hình môi trường
+### Bước 5: Cấu hình môi trường
 
-Thiết lập `BASE_URL` và `API_URL` phù hợp với môi trường Toolshop đang sử dụng. Có thể tham khảo file `.env.example`.
+Dự án sử dụng các biến cấu hình như:
 
-### Bước 5: Chạy kiểm thử BDD
+- `BASE_URL`: Địa chỉ ứng dụng Toolshop.
+- `API_URL`: Địa chỉ API.
+- `SPRINT`: Phiên bản ứng dụng cần kiểm thử.
+- `ROUTE_PREFIX`: Tiền tố đường dẫn của ứng dụng.
 
-```bash
+Có thể tham khảo `.env.example` nếu file này có trong repository.
+
+Không commit `.env` chứa thông tin riêng tư hoặc thông tin xác thực.
+
+### Bước 6: Khởi động ứng dụng
+
+Sử dụng Docker Compose theo cấu hình của repository để khởi động môi trường Toolshop.
+
+Đảm bảo ứng dụng và API đã sẵn sàng trước khi chạy test.
+
+### Bước 7: Chạy kiểm thử
+
+Chạy toàn bộ:
+
+```powershell
+pytest -v
+```
+
+Chạy BDD:
+
+```powershell
 pytest tests/bdd -v
 ```
 
-### Bước 6: Chạy toàn bộ bộ kiểm thử
+Chạy API:
 
-```bash
-pytest -v
+```powershell
+pytest tests/api -v
 ```
 
-## 6. Continuous Integration – GitHub Actions
+Chạy UI:
 
-Workflow CI được cấu hình trong:
+```powershell
+pytest tests/ui -v
+```
+
+Chạy trên Chromium:
+
+```powershell
+pytest tests/ui --browser chromium -v
+```
+
+### Chạy PROD và BUGGY
+
+Workflow GitHub Actions thiết lập môi trường tương ứng và chạy bộ kiểm thử trên từng phiên bản ứng dụng.
+
+- PROD: Môi trường chuẩn để đối chiếu.
+- BUGGY: Môi trường có lỗi phục vụ thực hành Bug Hunting.
+
+Các giá trị môi trường cụ thể cần tuân theo cấu hình trong `.github/workflows/ci.yml` và Docker Compose.
+
+## 8. Continuous Integration – GitHub Actions
+
+Workflow:
 
 `.github/workflows/ci.yml`
 
-Quy trình CI bao gồm:
+Quy trình CI:
 
-1. Checkout mã nguồn.
-2. Khởi động môi trường Toolshop bằng Docker Compose.
-3. Cài đặt Python và các thư viện cần thiết.
-4. Cài đặt trình duyệt Playwright.
-5. Chạy bộ kiểm thử tự động.
-6. Tạo báo cáo HTML và thu thập Trace khi cần thiết.
-7. Lưu báo cáo dưới dạng GitHub Actions Artifacts.
+1. Checkout repository.
+2. Chuẩn bị Python và thư viện.
+3. Khởi động môi trường ứng dụng bằng Docker Compose.
+4. Cài đặt Playwright.
+5. Chạy kiểm thử.
+6. Tạo báo cáo.
+7. Lưu artifact.
+8. Đối chiếu kết quả PROD và BUGGY.
 
-CI sử dụng ma trận ba trình duyệt:
+### Các job kiểm thử
 
-- Chromium
-- Firefox
-- WebKit
+| Job | Môi trường | Vai trò |
+|---|---|---|
+| test (chromium) | PROD | Kiểm thử trên Chromium |
+| test (firefox) | PROD | Kiểm thử trên Firefox |
+| test (webkit) | PROD | Kiểm thử trên WebKit |
+| regression on BUGGY | BUGGY | Phát hiện lỗi hồi quy |
 
-**Theo dõi CI:** [GitHub Actions](https://github.com/vensson/toolshop-automation-SonSy/actions)
+Job BUGGY được thiết kế để phát hiện các test thất bại có chủ đích, không phải status check bắt buộc để bảo vệ nhánh main.
 
-## 7. Kết quả kiểm thử
+Ba job PROD là cơ sở đánh giá chất lượng bộ kiểm thử.
 
-Kết quả kiểm thử cục bộ được ghi nhận trong Pull Request #3:
+## 9. Kết quả CI Sprint 3
 
-| Hạng mục | Kết quả |
-|---|---|
-| Toàn bộ bộ kiểm thử | 26 PASSED |
-| Kịch bản BDD trong lần chạy toàn bộ | 2 PASSED |
-| CI đa trình duyệt | Có minh chứng ba job thành công |
-
-Lưu ý: Một lần chạy riêng bộ BDD đã gặp lỗi timeout khi tải trang. Kết quả này được ghi nhận trong Pull Request để phục vụ theo dõi.
-
-## 8. Minh chứng thực hiện
-
-### 8.1. GitHub Actions – 3 trình duyệt thành công
-
-![CI Green](docs/screenshots/ci-green.png)
-
-### 8.2. Playwright Trace Viewer
-
-![Trace Viewer](docs/screenshots/trace-viewer.png)
-
-## 9. Pull Request
-
-**Sprint 2B – BDD and CI Workflow**
-
-[Pull Request #3 – Xem quá trình triển khai và merge](https://github.com/vensson/toolshop-automation-SonSy/pull/3)
-
-Pull Request thể hiện các thay đổi về BDD, Docker Compose, GitHub Actions và cấu hình kiểm thử.
-
-## 10. Liên kết dự án
-
-- **Repository:** https://github.com/vensson/toolshop-automation-SonSy
-- **GitHub Actions:** https://github.com/vensson/toolshop-automation-SonSy/actions
-- **Pull Request:** https://github.com/vensson/toolshop-automation-SonSy/pull/3
-
----
-
-**Automation Testing – Sprint 2B | Nhóm SonSy**
-
----
-
-## Sprint 3 – Kiểm thử hồi quy và Bug Hunting
-
-### Mục tiêu
-
-Sprint 3 tập trung chạy cùng bộ kiểm thử trên hai môi trường PROD và BUGGY để phát hiện các sai lệch trong chức năng của ứng dụng Toolshop.
-
-### Kết quả CI
+Kết quả từ GitHub Actions ngày 01/12/2026:
 
 | Môi trường | Passed | Failed | Error |
 |---|---:|---:|---:|
-| PROD (Chromium) | 26 | 0 | 0 |
+| PROD – Chromium | 26 | 0 | 0 |
 | BUGGY | 15 | 10 | 1 |
 
-Ba job PROD (Chromium, Firefox, WebKit) chạy thành công. Job BUGGY phát hiện các trường hợp kiểm thử thất bại.
+Ba job PROD trên Chromium, Firefox và WebKit đều thành công.
 
-### Báo cáo lỗi
+Job BUGGY phát hiện 10 trường hợp FAIL và 1 ERROR.
 
-Nhóm đã ghi nhận 5 lỗi ứng viên và lưu ảnh minh chứng.
+Các kết quả thất bại được phân tích để xác định lỗi độc lập, tránh tính trùng nhiều test cùng nguyên nhân.
 
-Xem chi tiết tại [BUG_REPORT.md](docs/BUG_REPORT.md).
+**Minh chứng:**
 
-### Sử dụng AI
+[GitHub Actions Run #46633084402](https://github.com/vensson/toolshop-automation-SonSy/actions/runs/46633084402)
 
-Nhóm sử dụng ChatGPT để hỗ trợ phân tích kết quả kiểm thử và đề xuất nội dung báo cáo.
+## 10. Bảng test case Sprint 3
 
-Bản nội dung này là đề xuất ban đầu của AI, chưa được nhóm rà soát và hiệu chỉnh.
+| ID | Chức năng | Nội dung kiểm thử | PROD | BUGGY |
+|---|---|---|---|---|
+| TC-01 | Shopping Cart | Kiểm tra thành tiền dòng sản phẩm | PASS | FAIL |
+| TC-02 | Product Search | Tìm kiếm từ khóa wrench | PASS | FAIL |
+| TC-03 | Shopping Cart | Kiểm tra Continue Shopping | PASS | FAIL |
+| TC-04 | Login | Kiểm tra form đăng nhập trống | PASS | FAIL |
+| TC-05 | Add to Cart | Kiểm tra thông báo thêm sản phẩm | PASS | FAIL |
 
-### Đánh giá và hiệu chỉnh nội dung do AI đề xuất
+### Các test tự động tương ứng
 
-| Nội dung AI đề xuất | Vấn đề cần lưu ý | Nhóm kiểm tra và hiệu chỉnh |
+**TC-01**
+
+`tests/ui/test_regression.py::test_cart_line_price_matches_quantity_times_unit_price`
+
+**TC-02**
+
+`tests/api/test_products_api.py::test_products_search_returns_matching_names[wrench]`
+
+**TC-03**
+
+`tests/ui/test_regression.py::test_cart_continue_shopping_returns_home`
+
+**TC-04**
+
+`tests/ui/test_regression.py::test_login_empty_form_shows_required_errors`
+
+**TC-05**
+
+`tests/ui/test_smoke.py::test_smoke_add_claw_hammer_to_cart`
+
+## 11. Báo cáo lỗi Sprint 3
+
+Nhóm ghi nhận 5 lỗi ứng viên từ quá trình đối chiếu PROD và BUGGY.
+
+| Mã lỗi | Mô tả | Mức độ dự kiến |
 |---|---|---|
-| 10 test FAIL tương ứng 10 lỗi | Một lỗi có thể khiến nhiều test FAIL | Gộp các test cùng nguyên nhân thành một lỗi độc lập |
-| Thành tiền giỏ hàng bằng $0.00 | Dễ hiểu nhầm toàn bộ tổng giỏ hàng sai | Xác định cột thành tiền dòng sản phẩm sai, tổng giỏ hàng vẫn đúng |
-| Thêm sản phẩm vào giỏ thất bại | Chưa chứng minh thao tác thêm sản phẩm thất bại | Mô tả chính xác lỗi thông báo khi thêm sản phẩm |
-| 5 lỗi đều được xác nhận | Kết quả test chưa thay thế việc xác minh nghiệp vụ | Ghi nhận 5 lỗi ứng viên, đối chiếu với yêu cầu nghiệp vụ |
+| BUG-001 | Thành tiền dòng sản phẩm hiển thị sai | High |
+| BUG-002 | Tìm kiếm trả về sản phẩm không phù hợp | Medium |
+| BUG-003 | Thiếu nút Continue Shopping | Medium |
+| BUG-004 | Form đăng nhập trống báo lỗi không phù hợp | Medium |
+| BUG-005 | Hiển thị thông báo lỗi khi thêm sản phẩm | Medium |
 
-### Hướng dẫn chạy kiểm thử
+### BUG-001: Thành tiền dòng sản phẩm
 
-Cài đặt thư viện:
+Với Claw Hammer, đơn giá $11.48 và số lượng 2, thành tiền mong đợi là $22.96.
 
-```powershell
-pip install -r requirements.txt
-```
+Trên BUGGY, cột thành tiền dòng sản phẩm hiển thị $00.00 trong khi tổng giỏ hàng vẫn là $22.96.
 
-Chạy kiểm thử:
+### BUG-002: Tìm kiếm sản phẩm
 
-```powershell
-pytest -v
-```
+Tìm kiếm `wrench` trả về cả Phillips Screwdriver và Circular Saw.
 
-Việc chọn môi trường PROD hoặc BUGGY được thực hiện theo cấu hình dự án và workflow CI.
+Test kiểm tra điều kiện tên sản phẩm chứa từ khóa đã thất bại.
 
-### Minh chứng CI
+### BUG-003: Continue Shopping
 
-- [GitHub Actions](https://github.com/vensson/toolshop-automation-SonSy/actions/runs/46633084402)
-- [Pull Request Sprint 3](https://github.com/vensson/toolshop-automation-SonSy/pull/7)
-- [Báo cáo 5 lỗi](docs/BUG_REPORT.md)
+Trang giỏ hàng không hiển thị nút Continue Shopping như test mong đợi.
+
+### BUG-004: Login Validation
+
+Khi gửi form đăng nhập trống, ứng dụng hiển thị `Invalid email or password` thay vì thông báo yêu cầu nhập các trường bắt buộc.
+
+### BUG-005: Add to Cart
+
+Khi thêm Claw Hammer vào giỏ, test ghi nhận thông báo `Oeps, something went wrong.` thay vì thông báo thành công.
+
+Bằng chứng hiện tại phản ánh lỗi thông báo, chưa chứng minh thao tác thêm vào giỏ hoàn toàn thất bại.
+
+### Báo cáo chi tiết
+
+[BUG_REPORT.md – Xem các bước tái hiện và ảnh minh chứng](docs/BUG_REPORT.md)
+
+Các lỗi được ghi nhận là ứng viên dựa trên kết quả kiểm thử và cần đối chiếu đặc tả nghiệp vụ trước khi xác nhận cuối cùng.
+
+## 12. Minh chứng Sprint 3
+
+### 12.1. Kết quả GitHub Actions
+
+[GitHub Actions – PROD và BUGGY](https://github.com/vensson/toolshop-automation-SonSy/actions/runs/46633084402)
+
+### 12.2. Ảnh minh chứng lỗi
+
+**BUG-001 – Thành tiền dòng sản phẩm**
+
+![BUG-001](docs/screenshots/bugs/BUG-001.png)
+
+**BUG-002 – Tìm kiếm sản phẩm**
+
+![BUG-002](docs/screenshots/bugs/BUG-002.png)
+
+**BUG-003 – Continue Shopping**
+
+![BUG-003](docs/screenshots/bugs/BUG-003.png)
+
+**BUG-004 – Login Validation**
+
+![BUG-004](docs/screenshots/bugs/BUG-004.png)
+
+**BUG-005 – Add to Cart**
+
+![BUG-005](docs/screenshots/bugs/BUG-005.png)
+
+### 12.3. Playwright Trace
+
+Các trace của test thất bại được lưu trong artifact `report-buggy`.
+
+Trace Viewer hỗ trợ phân tích:
+
+- Các thao tác trên giao diện.
+- Trạng thái trang khi test thất bại.
+- Thông báo lỗi.
+- Quá trình thực thi test.
+
+## 13. Sử dụng AI và đánh giá kết quả
+
+Nhóm sử dụng ChatGPT để hỗ trợ:
+
+- Phân tích log pytest.
+- Đối chiếu kết quả PROD và BUGGY.
+- Đề xuất cách phân loại lỗi.
+- Soạn thảo nội dung báo cáo.
+- Rà soát cách mô tả kết quả kiểm thử.
+
+AI đóng vai trò hỗ trợ phân tích và soạn thảo. Kết quả được kiểm tra lại dựa trên test, log và ảnh minh chứng.
+
+### Quy trình hai commit
+
+**Commit 1 – Bản đề xuất ban đầu của AI**
+
+[a3e8878 – Initial AI-generated README draft](https://github.com/vensson/toolshop-automation-SonSy/commit/a3e8878)
+
+**Commit 2 – Bản rà soát và hiệu chỉnh**
+
+[6a26f0a – Review and correct AI-generated README](https://github.com/vensson/toolshop-automation-SonSy/commit/6a26f0a)
+
+### Bảng đánh giá và hiệu chỉnh AI
+
+| Nội dung AI đề xuất | Vấn đề | Cách hiệu chỉnh |
+|---|---|---|
+| 10 test FAIL tương ứng 10 lỗi | Nhiều test có thể phát hiện cùng một lỗi | Gộp các test cùng nguyên nhân |
+| Thành tiền giỏ hàng bằng $0.00 | Dễ hiểu nhầm toàn bộ tổng giỏ hàng sai | Xác định chỉ cột thành tiền dòng sản phẩm sai |
+| Thêm sản phẩm vào giỏ thất bại | Chưa có đủ bằng chứng thao tác thất bại | Mô tả là lỗi thông báo phản hồi |
+| 5 lỗi đều được xác nhận | Kết quả FAIL chưa đủ xác nhận lỗi nghiệp vụ | Ghi nhận lỗi ứng viên và tiếp tục đối chiếu đặc tả |
+
+### Bài học từ việc sử dụng AI
+
+AI giúp tiết kiệm thời gian phân tích log và chuẩn bị tài liệu, nhưng không thay thế quá trình xác minh.
+
+Nhóm cần kiểm tra lại kết quả bằng chứng thực tế và không kết luận một lỗi chỉ dựa vào thông báo FAIL.
+
+---
+
+## 14. Pull Request và liên kết dự án
+
+| Nội dung | Liên kết |
+|---|---|
+| Repository | [Toolshop Automation – SonSy](https://github.com/vensson/toolshop-automation-SonSy) |
+| GitHub Actions | [Xem workflow](https://github.com/vensson/toolshop-automation-SonSy/actions) |
+| Sprint 2B | [Pull Request #3](https://github.com/vensson/toolshop-automation-SonSy/pull/3) |
+| Sprint 3 | [Pull Request #7](https://github.com/vensson/toolshop-automation-SonSy/pull/7) |
+| Báo cáo lỗi | [BUG_REPORT.md](docs/BUG_REPORT.md) |
+
+---
+
+**Automation Testing – Sprint 2B & Sprint 3 | Nhóm SonSy**
