@@ -181,3 +181,34 @@ Xem chi tiết tại [BUG_REPORT.md](docs/BUG_REPORT.md).
 Nhóm sử dụng ChatGPT để hỗ trợ phân tích kết quả kiểm thử và đề xuất nội dung báo cáo.
 
 Bản nội dung này là đề xuất ban đầu của AI, chưa được nhóm rà soát và hiệu chỉnh.
+
+### Đánh giá và hiệu chỉnh nội dung do AI đề xuất
+
+| Nội dung AI đề xuất | Vấn đề cần lưu ý | Nhóm kiểm tra và hiệu chỉnh |
+|---|---|---|
+| 10 test FAIL tương ứng 10 lỗi | Một lỗi có thể khiến nhiều test FAIL | Gộp các test cùng nguyên nhân thành một lỗi độc lập |
+| Thành tiền giỏ hàng bằng $0.00 | Dễ hiểu nhầm toàn bộ tổng giỏ hàng sai | Xác định cột thành tiền dòng sản phẩm sai, tổng giỏ hàng vẫn đúng |
+| Thêm sản phẩm vào giỏ thất bại | Chưa chứng minh thao tác thêm sản phẩm thất bại | Mô tả chính xác lỗi thông báo khi thêm sản phẩm |
+| 5 lỗi đều được xác nhận | Kết quả test chưa thay thế việc xác minh nghiệp vụ | Ghi nhận 5 lỗi ứng viên, đối chiếu với yêu cầu nghiệp vụ |
+
+### Hướng dẫn chạy kiểm thử
+
+Cài đặt thư viện:
+
+```powershell
+pip install -r requirements.txt
+```
+
+Chạy kiểm thử:
+
+```powershell
+pytest -v
+```
+
+Việc chọn môi trường PROD hoặc BUGGY được thực hiện theo cấu hình dự án và workflow CI.
+
+### Minh chứng CI
+
+- [GitHub Actions](https://github.com/vensson/toolshop-automation-SonSy/actions/runs/46633084402)
+- [Pull Request Sprint 3](https://github.com/vensson/toolshop-automation-SonSy/pull/7)
+- [Báo cáo 5 lỗi](docs/BUG_REPORT.md)
