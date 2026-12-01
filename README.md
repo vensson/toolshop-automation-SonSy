@@ -152,3 +152,32 @@ Pull Request thể hiện các thay đổi về BDD, Docker Compose, GitHub Acti
 ---
 
 **Automation Testing – Sprint 2B | Nhóm SonSy**
+
+---
+
+## Sprint 3 – Kiểm thử hồi quy và Bug Hunting
+
+### Mục tiêu
+
+Sprint 3 tập trung chạy cùng bộ kiểm thử trên hai môi trường PROD và BUGGY để phát hiện các sai lệch trong chức năng của ứng dụng Toolshop.
+
+### Kết quả CI
+
+| Môi trường | Passed | Failed | Error |
+|---|---:|---:|---:|
+| PROD (Chromium) | 26 | 0 | 0 |
+| BUGGY | 15 | 10 | 1 |
+
+Ba job PROD (Chromium, Firefox, WebKit) chạy thành công. Job BUGGY phát hiện các trường hợp kiểm thử thất bại.
+
+### Báo cáo lỗi
+
+Nhóm đã ghi nhận 5 lỗi ứng viên và lưu ảnh minh chứng.
+
+Xem chi tiết tại [BUG_REPORT.md](docs/BUG_REPORT.md).
+
+### Sử dụng AI
+
+Nhóm sử dụng ChatGPT để hỗ trợ phân tích kết quả kiểm thử và đề xuất nội dung báo cáo.
+
+Bản nội dung này là đề xuất ban đầu của AI, chưa được nhóm rà soát và hiệu chỉnh.
