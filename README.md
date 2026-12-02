@@ -155,6 +155,13 @@ cd toolshop-automation-SonSy
 
 ### Bước 2: Tạo môi trường Python
 
+Trên macOS / Linux:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
 Trên Windows PowerShell:
 
 ```powershell
@@ -176,16 +183,24 @@ python -m playwright install
 
 ### Bước 5: Cấu hình môi trường
 
-Dự án sử dụng các biến cấu hình như:
+Sao chép `.env.example` thành `.env` (không commit `.env` chứa thông tin riêng tư hoặc token):
+
+```bash
+# macOS / Linux
+cp .env.example .env
+```
+
+```powershell
+# Windows PowerShell
+copy .env.example .env
+```
+
+Dự án sử dụng các biến cấu hình:
 
 - `BASE_URL`: Địa chỉ ứng dụng Toolshop.
 - `API_URL`: Địa chỉ API.
-- `SPRINT`: Phiên bản ứng dụng cần kiểm thử.
-- `ROUTE_PREFIX`: Tiền tố đường dẫn của ứng dụng.
-
-Có thể tham khảo `.env.example` nếu file này có trong repository.
-
-Không commit `.env` chứa thông tin riêng tư hoặc thông tin xác thực.
+- `SPRINT`: Phiên bản ứng dụng cần kiểm thử (`sprint5` cho PROD, `sprint5-with-bugs` cho BUGGY trên Docker/CI).
+- `ROUTE_PREFIX`: Tiền tố đường dẫn của ứng dụng (trống với PROD, `/#` với BUGGY).
 
 ### Bước 6: Khởi động ứng dụng
 
@@ -227,12 +242,29 @@ pytest tests/ui --browser chromium -v
 
 ### Chạy PROD và BUGGY
 
-Workflow GitHub Actions thiết lập môi trường tương ứng và chạy bộ kiểm thử trên từng phiên bản ứng dụng.
+**1. Chạy trên máy local với môi trường PROD (theo `.env` mặc định):**
 
-- PROD: Môi trường chuẩn để đối chiếu.
-- BUGGY: Môi trường có lỗi phục vụ thực hành Bug Hunting.
+```bash
+pytest -v
+```
 
-Các giá trị môi trường cụ thể cần tuân theo cấu hình trong `.github/workflows/ci.yml` và Docker Compose.
+**2. Chạy trên máy local với môi trường BUGGY:**
+
+Trên macOS / Linux:
+
+```bash
+BASE_URL=https://with-bugs.practicesoftwaretesting.com API_URL=https://api-with-bugs.practicesoftwaretesting.com ROUTE_PREFIX=/# pytest -v
+```
+
+Trên Windows PowerShell:
+
+```powershell
+$env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="https://api-with-bugs.practicesoftwaretesting.com"; $env:ROUTE_PREFIX="/#"; pytest -v
+```
+
+**3. Chạy trên CI (GitHub Actions + Docker Compose):**
+
+Workflow `.github/workflows/ci.yml` khởi chạy Toolshop cục bộ qua Docker (`SPRINT=sprint5` cho PROD, `SPRINT=sprint5-with-bugs` và `ROUTE_PREFIX=/#` cho BUGGY) và chạy cùng bộ kiểm thử để đối chiếu kết quả giữa hai môi trường.
 
 ## 8. Continuous Integration – GitHub Actions
 
