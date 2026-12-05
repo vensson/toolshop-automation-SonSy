@@ -23,9 +23,9 @@ class CartPage(BasePage):
         self.continue_shopping = page.get_by_test_id("continue-shopping")
 
     def line_totals(self):
-      self.line_prices.first.wait_for(state="visible")
-      texts = self.line_prices.all_text_contents()
-      return [money(text) for text in texts]
+        self.line_prices.first.wait_for(state="visible")
+        texts = self.line_prices.all_text_contents()
+        return [money(text) for text in texts]
 
     def total_value(self):
         return money(self.total.inner_text())

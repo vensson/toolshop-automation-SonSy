@@ -2,50 +2,21 @@
 
 [![CI](https://github.com/vensson/toolshop-automation-SonSy/actions/workflows/ci.yml/badge.svg)](https://github.com/vensson/toolshop-automation-SonSy/actions)
 
-Dự án kiểm thử tự động website thương mại điện tử [Practice Software Testing (Toolshop)](https://practicesoftwaretesting.com) bằng **Python**, **Pytest**, **Playwright** và **pytest-bdd**, tổ chức theo mô hình **Page Object Model (POM)** và tích hợp CI/CD trên **GitHub Actions**.
+Bộ kiểm thử tự động cho ứng dụng thương mại điện tử [Toolshop (Practice Software Testing)](https://practicesoftwaretesting.com) sử dụng **Python**, **Pytest**, **Playwright** và **pytest-bdd**, tổ chức theo mô hình **Page Object Model (POM)** và chạy CI/CD trên **GitHub Actions**.
 
 - **Repository:** https://github.com/vensson/toolshop-automation-SonSy
-- **Báo cáo lỗi BUGGY (11 lỗi thật):** [docs/BUG_REPORT.md](docs/BUG_REPORT.md)
-
----
+- **Báo cáo lỗi BUGGY:** [docs/BUG_REPORT.md](docs/BUG_REPORT.md)
 
 ## 1. Phân công công việc
 
-| Thành viên | Tài khoản GitHub | Phụ trách chính |
+| Thành viên | Tài khoản GitHub | Phần phụ trách |
 |---|---|---|
-| Phan Văn Sơn | `vensson` | Khởi tạo khung POM (`pages/`, `conftest.py`), Smoke/Regression/API/Network tests ban đầu, Cart BDD, Docker Compose, GitHub Actions CI & BUGGY job, thu thập minh chứng và báo cáo BUGGY |
-| Hoàng Văn Sỹ | `Hoangvasy` | Review & merge Pull Request (#1, #2, #3, #5, #6, #7), sửa encoding `BUG_REPORT.md`, bổ sung tài liệu chạy PROD/BUGGY, hoàn thiện các test còn thiếu (thanh trượt giá, upload file có kiểm chứng AI, tab mới GitHub, phân trang, chính tả header, mock 500, API `/status`, password leak, login token) và bảng test case |
+| Phan Văn Sơn | `vensson` | Khung dự án (`pages/`, `conftest.py`), Smoke/Regression/API/Route tests ban đầu, Cart BDD, Docker Compose (`toolshop/`), CI & BUGGY job (`ci.yml`), ảnh bằng chứng và báo cáo BUGGY ban đầu |
+| Hoàng Văn Sỹ | `Hoangvasy` | Review & merge Pull Request (#1, #2, #3, #5, #6, #7), sửa encoding `BUG_REPORT.md`, bổ sung tài liệu chạy PROD/BUGGY, hoàn thiện các test còn thiếu (thanh trượt giá, upload file có kiểm chứng AI, tab mới GitHub, phân trang, chính tả header, mock 500, API `/status`, password leak, login token) và chuẩn hóa bảng test case |
 
----
+## 2. Hướng dẫn cài đặt và chạy
 
-## 2. Cấu trúc thư mục
-
-```text
-toolshop-automation-SonSy/
-├── .github/
-│   ├── PULL_REQUEST_TEMPLATE.md
-│   └── workflows/ci.yml          # CI 3 trình duyệt (PROD) + job BUGGY
-├── data/search_keywords.json     # Dữ liệu JSON cho test API data-driven
-├── docs/
-│   ├── BUG_REPORT.md             # Báo cáo 11 lỗi thật trên BUGGY + bảng phân loại
-│   └── screenshots/              # Ảnh CI xanh, Trace Viewer và ảnh lỗi BUGGY
-├── pages/                        # Page Object Model (BasePage + 7 trang con)
-├── tests/
-│   ├── api/                      # APIRequestContext tests (products, users, carts)
-│   ├── bdd/                      # Feature Gherkin + pytest-bdd step definitions
-│   └── ui/                       # Smoke, regression, filter, navigation, upload, network
-├── toolshop/                     # Docker Compose dựng Toolshop cho CI
-├── conftest.py                   # Fixtures: api, test_user, auth_token, auth_state, logged_in_page
-├── pytest.ini                    # Markers & cấu hình pytest-bdd
-├── requirements.txt              # Phiên bản thư viện cố định
-└── .env.example                  # Mẫu biến môi trường (không commit .env)
-```
-
----
-
-## 3. Hướng dẫn cài đặt và chạy kiểm thử
-
-### 3.1 Cài đặt môi trường
+### Cài đặt môi trường
 
 ```bash
 git clone https://github.com/vensson/toolshop-automation-SonSy.git
@@ -72,17 +43,17 @@ playwright install chromium
 copy .env.example .env
 ```
 
-### 3.2 Chạy kiểm thử trên PROD (môi trường chuẩn theo `.env`)
+### Chạy kiểm thử trên PROD (môi trường chuẩn theo `.env`)
 
 ```bash
 pytest -n 2 -v                        # chạy toàn bộ 35 test song song (35 passed)
-pytest -m smoke -v                    # chạy nhanh bộ smoke (5 passed)
+pytest -m smoke -v                    # chạy bộ smoke (5 passed)
 pytest -m api -v                      # chạy toàn bộ API tests (13 passed)
 pytest tests/bdd -v                   # chạy kịch bản BDD (2 passed)
 pytest tests/ui -n 2 -v               # chạy toàn bộ UI & route tests (20 passed)
 ```
 
-### 3.3 Chạy kiểm thử trên BUGGY (tìm lỗi hồi quy)
+### Chạy kiểm thử trên BUGGY (tìm lỗi hồi quy)
 
 **macOS / Linux:**
 
@@ -102,19 +73,15 @@ $env:ROUTE_PREFIX="/#"
 pytest -n 2 --tracing retain-on-failure --screenshot only-on-failure --html=report-buggy.html --self-contained-html
 ```
 
-### 3.4 Lý do chọn cấu hình chạy song song & rerun
+### Lý do chọn cấu hình chạy song song và rerun
 
-| Môi trường | Cấu hình | Vì sao chọn |
+| Ở đâu | Cấu hình | Vì sao chọn |
 |---|---|---|
-| Máy cá nhân (site công khai) | `-n 2` (tối đa `-n 4`) | Nhanh hơn chạy tuần tự; tránh `-n auto` mở quá nhiều trình duyệt cùng lúc gây nghẽn / rate-limit hoặc `Page.goto: Timeout` trên site công khai. |
-| CI, job `test` (PROD) | `-n 2 --reruns 1` | Runner GitHub có 2 nhân CPU (`-n 2`). Chạy lại tối đa 1 lần để vượt nhiễu mạng tạm thời; đỏ cả 2 lần là lỗi thật. |
-| CI, job `buggy` (BUGGY) | `-n 2` (không `--reruns`) | Lỗi thật trên BUGGY không tự biến mất khi chạy lại, bỏ rerun để job chạy nhanh và báo kết quả rõ ràng. |
+| Máy cá nhân (site công khai) | `-n 2` (tối đa `-n 4`) | Nhanh hơn chạy tuần tự; tránh `-n auto` mở quá nhiều trình duyệt vào site công khai gây nghẽn / rate-limit hoặc `Page.goto: Timeout`. |
+| CI, job `test` (PROD) | `-n 2 --reruns 1` | Runner GitHub có 2 nhân CPU (`-n 2`). Chạy lại 1 lần để vượt nhiễu mạng tạm thời; đỏ cả 2 lần mới là lỗi thật. |
+| CI, job `buggy` (BUGGY) | `-n 2` (không rerun) | Lỗi thật trên BUGGY không tự biến mất khi chạy lại, bỏ rerun giúp job chạy nhanh và phản ánh đúng lỗi. |
 
----
-
-## 4. Bảng Test Case (mỗi test một dòng – 35 test cases)
-
-### 4.1 Giao diện & Mạng (`tests/ui/`)
+## 3. Bảng test case (35 test cases)
 
 | ID | Chức năng | Mô tả | Các bước thực hiện | Input data | Kết quả mong đợi |
 |---|---|---|---|---|---|
@@ -138,11 +105,6 @@ pytest -n 2 --tracing retain-on-failure --screenshot only-on-failure --html=repo
 | TC-UI-18 | Route / Mock | Chặn tải ảnh nhưng trang vẫn hiển thị SP | Dùng `page.route` abort request ảnh → mở `/` | Regex đuôi ảnh | Lưới sản phẩm vẫn hiện và đã chặn request ảnh |
 | TC-UI-19 | Route / Mock | Giả lập danh sách sản phẩm rỗng | Mock `/products` trả `EMPTY_PAGE` → mở `/` | `EMPTY_PAGE` (`total: 0`) | Hiện `There are no products found.` và 0 thẻ sản phẩm |
 | TC-UI-20 | Route / Mock | Giả lập API `/products` lỗi `500` | Mock `/products` trả HTTP `500` → mở `/` | `status=500` | 0 thẻ sản phẩm và ô tìm kiếm vẫn nhập được |
-
-### 4.2 API (`tests/api/`)
-
-| ID | Chức năng | Mô tả | Các bước thực hiện | Input data | Kết quả mong đợi |
-|---|---|---|---|---|---|
 | TC-API-01 | Health | Smoke: kiểm tra API hoạt động | Gọi `GET /status` | *(không)* | HTTP `200`, `app_name == "Toolshop"` |
 | TC-API-02 | Products | Kiểm tra cấu trúc JSON danh sách SP | Gọi `GET /products?page=1` | `page=1` | HTTP `200`, đủ khóa phân trang, mỗi SP có `id`, `name`, `price > 0` |
 | TC-API-03 | Search API | Tìm kiếm từ khóa `pliers` (JSON data-driven) | Đọc `data/search_keywords.json` → gọi `GET /products/search?q=pliers` | `pliers` | HTTP `200`, có kết quả và mọi tên chứa `pliers` |
@@ -156,45 +118,30 @@ pytest -n 2 --tracing retain-on-failure --screenshot only-on-failure --html=repo
 | TC-API-11 | Auth | Đăng nhập lấy bearer token | Gọi `POST /users/login` bằng `test_user` | `test_user` | HTTP `200`, `token_type == "bearer"`, có `access_token` |
 | TC-API-12 | Users | Lấy thông tin cá nhân bằng token | Gọi `GET /users/me` kèm `auth_headers` | `auth_headers` | HTTP `200`, email trùng `test_user["email"]` |
 | TC-API-13 | Cart | Thêm sản phẩm số lượng 2 vào giỏ qua API | Tạo giỏ `POST /carts` → `POST /carts/{id}` → `GET /carts/{id}` | Product đầu tiên, qty `2` | Lưu đúng 1 item với `quantity == 2` |
-
-### 4.3 BDD (`tests/bdd/`)
-
-| ID | Chức năng | Mô tả | Các bước thực hiện | Input data | Kết quả mong đợi |
-|---|---|---|---|---|---|
 | TC-BDD-01 | Giỏ hàng | Scenario Outline tính tiền `Claw Hammer` qty `1` | Mở `/` → mở `Claw Hammer` → thêm qty `1` → mở giỏ | `Claw Hammer`, qty `1` | Giỏ chứa `Claw Hammer`, tiền dòng và tổng = `đơn giá × 1` |
 | TC-BDD-02 | Giỏ hàng | Scenario Outline tính tiền `Claw Hammer` qty `2` | Mở `/` → mở `Claw Hammer` → thêm qty `2` → mở giỏ | `Claw Hammer`, qty `2` | Giỏ chứa `Claw Hammer`, tiền dòng và tổng = `đơn giá × 2` |
 
----
+## 4. Kết quả CI và Trace Viewer
 
-## 5. Minh chứng CI/CD & Trace Viewer
+**CI xanh cả 3 trình duyệt (`chromium`, `firefox`, `webkit`):**
 
-**GitHub Actions – 3 trình duyệt PROD thành công (`chromium`, `firefox`, `webkit`):**
-
-![CI Green](docs/screenshots/ci-green.png)
+![CI xanh](docs/screenshots/ci-green.png)
 
 **Playwright Trace Viewer:**
 
 ![Trace Viewer](docs/screenshots/trace-viewer.png)
 
-- Workflow CI: [.github/workflows/ci.yml](.github/workflows/ci.yml) (gồm job `test` ma trận 3 trình duyệt trên PROD và job `buggy` với `continue-on-error: true`, `SPRINT=sprint5-with-bugs`, `ROUTE_PREFIX=/#`).
-- Chi tiết 11 lỗi thật phát hiện trên BUGGY cùng ảnh minh chứng và bảng phân loại xem tại: [docs/BUG_REPORT.md](docs/BUG_REPORT.md).
+## 5. Sử dụng AI
 
----
-
-## 6. Sử dụng AI
-
-Nhóm có sử dụng AI hỗ trợ viết test tải tệp đính kèm (`tests/ui/test_contact_upload.py`) và tổng hợp bảng đối chiếu tài liệu, tuân thủ quy trình 2 commit (commit bản AI sinh nguyên vẹn trước → soát lỗi theo bảng kiểm tra → sửa và commit lại):
+Nhóm có sử dụng AI hỗ trợ viết test upload tệp đính kèm (`tests/ui/test_contact_upload.py`) và tổng hợp tài liệu, áp dụng quy trình 2 commit (commit bản AI sinh nguyên vẹn trước → soát lỗi theo bảng kiểm tra → sửa và commit lần hai):
 
 | Test / Nội dung | Công cụ | AI viết gì | Sai ở đâu | Nhóm sửa thành | Commit |
 |---|---|---|---|---|---|
-| `test_contact_attachment_with_content_is_rejected` (`tests/ui/test_contact_upload.py`) | Antigravity AI Agent | Sinh test gửi file `note.txt` có nội dung qua `ContactPage` | Thiếu `pytestmark` (`ui`, `regression`), thiếu docstring 3 ý, và dùng `assert contact.errors.first.is_visible()` (không tự chờ và không kiểm tra chữ lỗi) | Thêm `pytestmark`, bổ sung docstring 3 dòng (`Goal`, `Precondition`, `Expected`), siết assertion thành `expect(contact.errors).to_have_text(["File should be empty."])` | `dd47175` (AI draft) → `ed314be` (sửa) |
-| Phân tích log & soạn thảo tài liệu Sprint 3 (`README.md`) | ChatGPT | Phân tích log pytest BUGGY, đề xuất phân loại lỗi và bản nháp README | Gộp nhầm 10 fail thành 10 lỗi; ghi dễ hiểu nhầm tổng giỏ hàng sai `$0.00`; chưa phân biệt lỗi thông báo toast với thất bại thêm giỏ hàng | Gộp các test cùng nguyên nhân thành lỗi độc lập; phân tách rõ cột dòng `$00.00` vs tổng `$22.96`; mô tả đúng lỗi thông báo toast | `a3e8878` (AI draft) → `6a26f0a` (sửa) |
+| `test_contact_attachment_with_content_is_rejected` (`tests/ui/test_contact_upload.py`) | Antigravity AI Agent | Sinh test gửi file `note.txt` có nội dung qua `ContactPage` | Thiếu `pytestmark` (`ui`, `regression`), thiếu docstring 3 ý, dùng `assert contact.errors.first.is_visible()` (không tự chờ và không kiểm tra chữ lỗi) | Thêm `pytestmark`, bổ sung docstring 3 ý (`Goal`, `Precondition`, `Expected`), siết assertion thành `expect(contact.errors).to_have_text(["File should be empty."])` | `dd47175` (AI draft) → `ed314be` (sửa) |
+| Phân tích log & soạn thảo tài liệu Sprint 3 (`README.md`) | ChatGPT | Phân tích log pytest BUGGY, đề xuất phân loại lỗi và bản nháp README | Gộp nhầm 10 fail thành 10 lỗi; ghi dễ hiểu nhầm tổng giỏ hàng sai `$0.00`; chưa phân biệt lỗi thông báo toast với thất bại thêm giỏ | Gộp các test cùng nguyên nhân thành lỗi độc lập; phân tách rõ cột dòng `$00.00` vs tổng `$22.96`; mô tả đúng lỗi thông báo toast | `a3e8878` (AI draft) → `6a26f0a` (sửa) |
 
----
+## 6. Báo cáo lỗi trên BUGGY
 
-## 7. Liên kết nhanh
-
-- **Repository:** [vensson/toolshop-automation-SonSy](https://github.com/vensson/toolshop-automation-SonSy)
-- **Báo cáo lỗi BUGGY:** [docs/BUG_REPORT.md](docs/BUG_REPORT.md)
-- **GitHub Actions:** [Workflow CI](https://github.com/vensson/toolshop-automation-SonSy/actions)
-- **Pull Requests:** [PR #3 (Sprint 2B)](https://github.com/vensson/toolshop-automation-SonSy/pull/3) | [PR #7 (Sprint 3)](https://github.com/vensson/toolshop-automation-SonSy/pull/7) | [PR #8 (Fix Docs)](https://github.com/vensson/toolshop-automation-SonSy/pull/8)
+Chạy nguyên bộ 35 test trên hai môi trường (không sửa test và assertion):
+- **PROD (`-n 2`)**: `35 passed, 0 failed`
+- **BUGGY (`-n 2`)**: `19 passed, 15 failed, 1 error` → ghi nhận **11 lỗi thật độc lập** (`BUG-001`..`BUG-011`) kèm ảnh bằng chứng và bảng phân loại *Không tính* tại [docs/BUG_REPORT.md](docs/BUG_REPORT.md).
