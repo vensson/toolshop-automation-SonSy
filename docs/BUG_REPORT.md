@@ -1,233 +1,204 @@
-# BÁO CÁO LỖI – SPRINT 3
-
-## 1. Thông tin chung
-
-- **Dự án:** Toolshop Automation – SonSy
-- **Công cụ:** Python, Pytest, Playwright, pytest-bdd
-- **Môi trường kiểm thử:** PROD và BUGGY
-- **Ngày kiểm thử:** 01/12/2026
-- **Nguồn bằng chứng:** GitHub Actions, pytest-html, Playwright Trace và screenshot
-
-### Kết quả kiểm thử
-
-| Môi trường | Passed | Failed | Error |
-|---|---:|---:|---:|
-| PROD (Chromium) | 26 | 0 | 0 |
-| BUGGY (Chromium) | 15 | 10 | 1 |
-
-Các trường hợp dưới đây được phát hiện thông qua việc chạy cùng bộ kiểm thử trên hai môi trường.
-
-## 2. Danh sách lỗi
-
-| Mã lỗi | Chức năng | Mô tả | Mức độ dự kiến |
-|---|---|---|---|
-| BUG-001 | Shopping Cart | Thành tiền dòng sản phẩm hiển thị sai | High |
-| BUG-002 | Product Search | Tìm kiếm trả về sản phẩm không phù hợp | Medium |
-| BUG-003 | Shopping Cart | Không hiển thị nút Continue Shopping | Medium |
-| BUG-004 | Login | Form trống hiển thị thông báo lỗi không phù hợp | Medium |
-| BUG-005 | Add to Cart | Hiển thị thông báo lỗi khi thêm sản phẩm | Medium |
-
----
-
-## BUG-001: Thành tiền dòng sản phẩm hiển thị sai
-
-**Chức năng:** Shopping Cart
-**Mức độ:** High
-**Test phát hiện:** `tests/ui/test_regression.py::test_cart_line_price_matches_quantity_times_unit_price`
-
-### Các bước tái hiện
-
-1. Truy cập ứng dụng Toolshop BUGGY.
-2. Tìm kiếm sản phẩm `Claw Hammer`.
-3. Mở trang chi tiết sản phẩm.
-4. Chọn số lượng 2.
-5. Thêm sản phẩm vào giỏ hàng.
-6. Mở giỏ hàng và kiểm tra cột thành tiền.
-
-### Kết quả mong đợi
-
-Đơn giá $11.48, số lượng 2, thành tiền dòng sản phẩm phải là $22.96.
-
-### Kết quả thực tế
-
-Cột thành tiền của dòng sản phẩm hiển thị `$00.00`, mặc dù tổng giỏ hàng phía dưới vẫn hiển thị `$22.96`.
-
-### Đối chiếu
-
-- PROD: PASS
-- BUGGY: FAIL
-
-### Bằng chứng
-
-![BUG-001: Thành tiền dòng sản phẩm sai](screenshots/bugs/BUG-001.png)
-
-**Ghi chú:** Các test BDD với số lượng 1 và 2 cũng phát hiện cùng hiện tượng. Chỉ tính đây là một lỗi độc lập.
-
----
-
-## BUG-002: Tìm kiếm trả về sản phẩm không phù hợp
-
-**Chức năng:** Product Search API
-**Mức độ:** Medium
-**Test phát hiện:** `tests/api/test_products_api.py::test_products_search_returns_matching_names[wrench]`
-
-### Các bước tái hiện
-
-1. Truy cập môi trường BUGGY.
-2. Gửi yêu cầu tìm kiếm sản phẩm qua API `/products/search` với từ khóa `wrench`.
-3. Kiểm tra danh sách tên sản phẩm trả về.
-
-### Kết quả mong đợi
-
-Theo điều kiện kiểm thử, các tên sản phẩm trả về phải chứa từ khóa `wrench`.
-
-### Kết quả thực tế
-
-API trả về:
-
-- Adjustable Wrench
-- Angled Spanner
-- Phillips Screwdriver
-- Circular Saw
-
-Trong đó có những sản phẩm không phù hợp với từ khóa tìm kiếm, đặc biệt là `Phillips Screwdriver` và `Circular Saw`.
-
-### Đối chiếu
-
-- PROD: PASS
-- BUGGY: FAIL
-
-### Bằng chứng
-
-![BUG-002: API tìm kiếm trả về sản phẩm không phù hợp](screenshots/bugs/BUG-002.png)
-
-**Lưu ý:** Cần đối chiếu đặc tả tìm kiếm để xác nhận quy tắc khớp từ khóa chính xác.
-
----
-
-## BUG-003: Thiếu nút Continue Shopping trong giỏ hàng
-
-**Chức năng:** Shopping Cart
-**Mức độ:** Medium
-**Test phát hiện:** `tests/ui/test_regression.py::test_cart_continue_shopping_returns_home`
-
-### Các bước tái hiện
-
-1. Truy cập Toolshop BUGGY.
-2. Thêm sản phẩm `Claw Hammer` vào giỏ hàng.
-3. Mở trang giỏ hàng.
-4. Kiểm tra nút `Continue Shopping`.
-
-### Kết quả mong đợi
-
-Trang giỏ hàng hiển thị nút `Continue Shopping`, cho phép người dùng quay lại trang chủ để tiếp tục mua sắm.
-
-### Kết quả thực tế
-
-Trang giỏ hàng hiển thị nút `Proceed to checkout` nhưng không tìm thấy nút `Continue Shopping` như test mong đợi.
-
-### Đối chiếu
-
-- PROD: PASS
-- BUGGY: FAIL
-
-### Bằng chứng
-
-![BUG-003: Thiếu nút Continue Shopping](screenshots/bugs/BUG-003.png)
-
----
-
-## BUG-004: Form đăng nhập trống hiển thị lỗi không phù hợp
-
-**Chức năng:** Login Validation
-**Mức độ:** Medium
-**Test phát hiện:** `tests/ui/test_regression.py::test_login_empty_form_shows_required_errors`
-
-### Các bước tái hiện
-
-1. Truy cập trang đăng nhập Toolshop BUGGY.
-2. Để trống trường Email.
-3. Để trống trường Password.
-4. Nhấn nút `Login`.
-5. Quan sát thông báo lỗi.
-
-### Kết quả mong đợi
-
-Hệ thống hiển thị thông báo yêu cầu nhập Email và Password tại các trường bắt buộc.
-
-### Kết quả thực tế
-
-Hệ thống hiển thị thông báo chung:
-
-`Invalid email or password`
-
-Không thấy thông báo lỗi bắt buộc tương ứng với các trường còn trống.
-
-### Đối chiếu
-
-- PROD: PASS
-- BUGGY: FAIL
-
-### Bằng chứng
-
-![BUG-004: Form đăng nhập trống báo lỗi không phù hợp](screenshots/bugs/BUG-004.png)
-
----
-
-## BUG-005: Hiển thị thông báo lỗi khi thêm sản phẩm vào giỏ hàng
-
-**Chức năng:** Add to Cart
-**Mức độ:** Medium
-**Test phát hiện:** `tests/ui/test_smoke.py::test_smoke_add_claw_hammer_to_cart[chromium]`
-
-### Các bước tái hiện
-
-1. Truy cập Toolshop BUGGY.
-2. Mở trang chi tiết sản phẩm `Claw Hammer`.
-3. Nhấn `Add to cart`.
-4. Quan sát thông báo xuất hiện.
-
-### Kết quả mong đợi
-
-Hệ thống hiển thị thông báo:
-
-`Product added to shopping cart`
-
-### Kết quả thực tế
-
-Playwright ghi nhận thông báo:
-
-`Oeps, something went wrong.`
-
-Ảnh chụp giao diện cho thấy biểu tượng giỏ hàng có số lượng sản phẩm. Vì vậy, lỗi được mô tả là thông báo phản hồi không phù hợp, chưa kết luận thao tác thêm vào giỏ hoàn toàn thất bại.
-
-### Đối chiếu
-
-- PROD: PASS
-- BUGGY: FAIL
-
-### Bằng chứng
-
-![BUG-005: Thông báo lỗi khi thêm sản phẩm](screenshots/bugs/BUG-005.png)
-
----
-
-## 3. Tổng kết
-
-Qua quá trình chạy kiểm thử tự động trên PROD và BUGGY, nhóm đã ghi nhận 5 trường hợp lỗi ứng viên thuộc các chức năng:
-
-- Giỏ hàng và tính thành tiền.
-- Tìm kiếm sản phẩm.
-- Điều hướng tiếp tục mua sắm.
-- Kiểm tra dữ liệu đăng nhập.
-- Thông báo khi thêm sản phẩm vào giỏ hàng.
-
-Các trường hợp đều có test tương ứng PASS trên PROD và FAIL trên BUGGY. Bằng chứng được lưu trong thư mục `docs/screenshots/bugs/`.
-
-Nhóm cần tiếp tục đối chiếu đặc tả nghiệp vụ để xác nhận tính độc lập và tính hợp lệ của từng lỗi trước khi chốt báo cáo.
-
-## 4. Tham chiếu CI
-
-- Pull Request: https://github.com/vensson/toolshop-automation-SonSy/pull/7
-- GitHub Actions: https://github.com/vensson/toolshop-automation-SonSy/actions/runs/46633084402
-- Artifact: `report-buggy`, `report-chromium`
+# BUG_REPORT - Toolshop BUGGY
+
+A defect counts when: green on PROD, red on BUGGY, evidence attached (trace or screenshot),
+and you can say what was expected and what happened. Several red tests from one defect = one bug.
+
+Run: `BASE_URL=https://with-bugs.practicesoftwaretesting.com API_URL=https://api-with-bugs.practicesoftwaretesting.com ROUTE_PREFIX=/# pytest -n 2 --tracing retain-on-failure --screenshot only-on-failure --html=report-buggy.html --self-contained-html` (2026-12-05: 19 passed, 15 failed, 1 error on BUGGY; 35 passed on PROD) & [CI Run #46633084402](https://github.com/vensson/toolshop-automation-SonSy/actions/runs/46633084402)
+
+| Code | Feature | Title | Severity | Detected by |
+|---|---|---|---|---|
+| BUG-001 | Cart | Line price displays `$00.00` instead of `unit_price * quantity` | High | `tests/ui/test_regression.py::test_cart_line_price_matches_quantity_times_unit_price` |
+| BUG-002 | Product Search API | Search for `wrench` returns unrelated tools (`Phillips Screwdriver`, `Circular Saw`) | Medium | `tests/api/test_products_api.py::test_products_search_returns_matching_names[wrench]` |
+| BUG-003 | Cart | Missing `Continue Shopping` button on cart page | Medium | `tests/ui/test_regression.py::test_cart_continue_shopping_returns_home` |
+| BUG-004 | Login | Empty login form shows `Invalid email or password` instead of field errors | Medium | `tests/ui/test_regression.py::test_login_empty_form_shows_required_errors` |
+| BUG-005 | Product / Cart | Add-to-cart toast shows `Oeps, something went wrong.` | Medium | `tests/ui/test_smoke.py::test_smoke_add_claw_hammer_to_cart` |
+| BUG-006 | Navigation & Search | Header link and search button contain typos (`Contakt`, `Serch`) | Low | `tests/ui/test_navigation.py::test_header_labels_are_spelled_correctly` |
+| BUG-007 | Price Slider | Max price slider set to `$20` still displays items above `$20` (`$48.41`) | High | `tests/ui/test_filter.py::test_price_slider_max_20_shows_only_products_up_to_20` |
+| BUG-008 | Pagination | Missing next-page pagination button (`pagination-next`) when `total > per_page` | Medium | `tests/ui/test_navigation.py::test_catalogue_larger_than_one_page_shows_next_page_button` |
+| BUG-009 | Product Search UI | Empty search result omits `"There are no products found."` (`no-results`) | Medium | `tests/ui/test_regression.py::test_search_unknown_keyword_shows_no_results` |
+| BUG-010 | Users Register API | `POST /users/register` exposes `password` in JSON response | High | `tests/api/test_users_api.py::test_register_response_does_not_expose_password` |
+| BUG-011 | Contact Form | Contact form displays `Subject is required` with `webmaster` selected and misses `File should be empty.` | Medium | `tests/ui/test_contact_upload.py::test_contact_attachment_with_content_is_rejected` |
+
+## BUG-001 - Line price displays `$00.00` instead of `unit_price * quantity`
+
+- **Feature:** Cart
+- **Environment:** https://with-bugs.practicesoftwaretesting.com (green on PROD)
+- **Steps to reproduce:**
+  1. Open `Claw Hammer` (unit price `$11.48`).
+  2. Set quantity `2` and click `Add to cart`.
+  3. Open the cart (`#/checkout`).
+- **Expected:** Line price `$22.96` (`$11.48 × 2`).
+- **Actual:** Line price column displays `$00.00`, while the cart total below shows `$22.96`.
+- **Detected by:** `tests/ui/test_regression.py::test_cart_line_price_matches_quantity_times_unit_price`
+- **Evidence:** `docs/screenshots/bugs/BUG-001.png`, trace in artifact `report-buggy`
+- **Notes:** `tests/bdd/test_cart_bdd.py` (`Claw Hammer-1`, `Claw Hammer-2`) fail for the same reason. Counted once.
+
+![BUG-001](screenshots/bugs/BUG-001.png)
+
+## BUG-002 - Search for `wrench` returns unrelated tools
+
+- **Feature:** Product Search API
+- **Environment:** https://api-with-bugs.practicesoftwaretesting.com (green on PROD)
+- **Steps to reproduce:**
+  1. Send `GET /products/search?q=wrench` to the BUGGY API.
+  2. Inspect the product names in `response.json()["data"]`.
+- **Expected:** Every returned product name contains `wrench`.
+- **Actual:** Returns `['Adjustable Wrench', 'Angled Spanner', 'Phillips Screwdriver', 'Circular Saw']`.
+- **Detected by:** `tests/api/test_products_api.py::test_products_search_returns_matching_names[wrench]`
+- **Evidence:** `docs/screenshots/bugs/BUG-002.png`, log in `report-buggy.html`
+- **Notes:** None.
+
+![BUG-002](screenshots/bugs/BUG-002.png)
+
+## BUG-003 - Missing `Continue Shopping` button on cart page
+
+- **Feature:** Cart
+- **Environment:** https://with-bugs.practicesoftwaretesting.com (green on PROD)
+- **Steps to reproduce:**
+  1. Open `Claw Hammer` and click `Add to cart`.
+  2. Open the cart (`#/checkout`).
+  3. Look for the `Continue Shopping` button.
+- **Expected:** `Continue Shopping` button (`data-test="continue-shopping"`) is visible.
+- **Actual:** Only `Proceed to checkout` is displayed; `get_by_test_id("continue-shopping")` is missing.
+- **Detected by:** `tests/ui/test_regression.py::test_cart_continue_shopping_returns_home`
+- **Evidence:** `docs/screenshots/bugs/BUG-003.png`, trace in artifact `report-buggy`
+- **Notes:** None.
+
+![BUG-003](screenshots/bugs/BUG-003.png)
+
+## BUG-004 - Empty login form shows `Invalid email or password` instead of required field errors
+
+- **Feature:** Login Validation
+- **Environment:** https://with-bugs.practicesoftwaretesting.com (green on PROD)
+- **Steps to reproduce:**
+  1. Open `#/auth/login`.
+  2. Leave Email and Password empty.
+  3. Click `Login`.
+- **Expected:** Field errors `Email is required` and `Password is required` appear.
+- **Actual:** Generic alert `Invalid email or password` appears instead of `Email is required`.
+- **Detected by:** `tests/ui/test_regression.py::test_login_empty_form_shows_required_errors`
+- **Evidence:** `docs/screenshots/bugs/BUG-004.png`, trace in artifact `report-buggy`
+- **Notes:** None.
+
+![BUG-004](screenshots/bugs/BUG-004.png)
+
+## BUG-005 - Add-to-cart toast shows `Oeps, something went wrong.`
+
+- **Feature:** Product / Cart
+- **Environment:** https://with-bugs.practicesoftwaretesting.com (green on PROD)
+- **Steps to reproduce:**
+  1. Open `Claw Hammer`.
+  2. Set quantity `3` and click `Add to cart`.
+  3. Observe the alert toast notification.
+- **Expected:** Toast reads `Product added to shopping cart.`.
+- **Actual:** Toast reads `Oeps, something went wrong.` even though the cart badge updates to `3`.
+- **Detected by:** `tests/ui/test_smoke.py::test_smoke_add_claw_hammer_to_cart`
+- **Evidence:** `docs/screenshots/bugs/BUG-005.png`, trace in artifact `report-buggy`
+- **Notes:** None.
+
+![BUG-005](screenshots/bugs/BUG-005.png)
+
+## BUG-006 - Header navigation and search button contain typos (`Contakt`, `Serch`)
+
+- **Feature:** Navigation & Search UI
+- **Environment:** https://with-bugs.practicesoftwaretesting.com (green on PROD)
+- **Steps to reproduce:**
+  1. Open the home page (`#/`).
+  2. Inspect the top navigation link and the search submit button.
+  3. Compare spelling with `Contact` and `Search`.
+- **Expected:** Menu link reads `Contact` and search button reads `Search`.
+- **Actual:** Menu link reads `Contakt` and search button reads `Serch`.
+- **Detected by:** `tests/ui/test_navigation.py::test_header_labels_are_spelled_correctly`
+- **Evidence:** `docs/screenshots/bugs/BUG-006.png`, trace in `test-results/`
+- **Notes:** None.
+
+![BUG-006](screenshots/bugs/BUG-006.png)
+
+## BUG-007 - Max price slider set to `$20` still displays items above `$20`
+
+- **Feature:** Price Slider Filter
+- **Environment:** https://with-bugs.practicesoftwaretesting.com (green on PROD)
+- **Steps to reproduce:**
+  1. Open the home page (`#/`), slider defaults to `1 - 100`.
+  2. Focus max slider handle and press `PageDown` 4 times so slider reads `1 - 20`.
+  3. Inspect prices of displayed products.
+- **Expected:** Every displayed product price is `<= 20`.
+- **Actual:** Slider shows `1 - 20`, but grid still lists products priced over `$20` such as `$48.41` (`[14.15, 12.01, 48.41, 14.24, 9.17, 13.41, ...]`).
+- **Detected by:** `tests/ui/test_filter.py::test_price_slider_max_20_shows_only_products_up_to_20`
+- **Evidence:** `docs/screenshots/bugs/BUG-007.png`, trace in `test-results/`
+- **Notes:** None.
+
+![BUG-007](screenshots/bugs/BUG-007.png)
+
+## BUG-008 - Missing next-page pagination button (`pagination-next`) when `total > per_page`
+
+- **Feature:** Pagination
+- **Environment:** https://with-bugs.practicesoftwaretesting.com (green on PROD)
+- **Steps to reproduce:**
+  1. Verify `GET /products?page=1` returns `total > per_page`.
+  2. Open the home page (`#/`).
+  3. Check for the next-page pagination button below the product grid.
+- **Expected:** `data-test="pagination-next"` is visible.
+- **Actual:** `get_by_test_id("pagination-next")` is not found (`Actual value: None`).
+- **Detected by:** `tests/ui/test_navigation.py::test_catalogue_larger_than_one_page_shows_next_page_button`
+- **Evidence:** `docs/screenshots/bugs/BUG-008.png`, trace in `test-results/`
+- **Notes:** None.
+
+![BUG-008](screenshots/bugs/BUG-008.png)
+
+## BUG-009 - Empty search result omits `"There are no products found."` message
+
+- **Feature:** Product Search UI
+- **Environment:** https://with-bugs.practicesoftwaretesting.com (green on PROD)
+- **Steps to reproduce:**
+  1. Open the home page (`#/`).
+  2. Search for `xyznonexistent123`.
+  3. Inspect the empty-state message in the product grid.
+- **Expected:** Element `data-test="no-results"` displays `There are no products found.`.
+- **Actual:** Product grid is empty without `data-test="no-results"` or `There are no products found.`.
+- **Detected by:** `tests/ui/test_regression.py::test_search_unknown_keyword_shows_no_results`
+- **Evidence:** `docs/screenshots/bugs/BUG-009.png`, trace in `test-results/`
+- **Notes:** `tests/ui/test_network.py::test_home_empty_product_list_shows_no_results` fails for the same reason. Counted once.
+
+![BUG-009](screenshots/bugs/BUG-009.png)
+
+## BUG-010 - `POST /users/register` exposes `password` in JSON response
+
+- **Feature:** Users Register API (Security)
+- **Environment:** https://api-with-bugs.practicesoftwaretesting.com (green on PROD)
+- **Steps to reproduce:**
+  1. Send a valid `POST /users/register` request to the BUGGY API.
+  2. Inspect the JSON keys of the `201` response.
+- **Expected:** Response JSON does not contain a `password` key.
+- **Actual:** Response JSON returns `'password': '0c1406ade8b27a43551156c5ebe6cd27cf862b9cd30e7dd33049d120f74ee57e'`.
+- **Detected by:** `tests/api/test_users_api.py::test_register_response_does_not_expose_password`
+- **Evidence:** `docs/screenshots/bugs/BUG-010.png`, captured from `report-buggy.html`
+- **Notes:** None.
+
+![BUG-010](screenshots/bugs/BUG-010.png)
+
+## BUG-011 - Contact form reports `Subject is required` with `webmaster` selected and misses `File should be empty.`
+
+- **Feature:** Contact Form & File Upload
+- **Environment:** https://with-bugs.practicesoftwaretesting.com (green on PROD)
+- **Steps to reproduce:**
+  1. Open `#/contact` and fill valid `First name`, `Last name`, `Email`, select subject `webmaster`, and enter `Message`.
+  2. Attach non-empty `note.txt` (`"not empty"`).
+  3. Click `Send`.
+- **Expected:** Validation error `File should be empty.` is shown.
+- **Actual:** Form displays `Subject is required` even though `webmaster` was selected, and omits `File should be empty.`.
+- **Detected by:** `tests/ui/test_contact_upload.py::test_contact_attachment_with_content_is_rejected`
+- **Evidence:** `docs/screenshots/bugs/BUG-011.png`, trace in `test-results/`
+- **Notes:** None.
+
+![BUG-011](screenshots/bugs/BUG-011.png)
+
+## Không tính
+
+| Test đỏ / Error | Phân loại | Lý do |
+|---|---|---|
+| `tests/api/test_carts_api.py::test_cart_add_product_quantity_two_is_stored` (`ERROR` 404) | Khác môi trường | BUGGY API không có endpoint `POST /carts` (đề mục 2). |
+| `tests/ui/test_regression.py::test_logged_in_account_displays_user_menu` (`FAIL` ở `/#/auth/login`) | Khác môi trường | BUGGY lưu token ở `sessionStorage`, `storage_state` không lưu `sessionStorage`. |
+| `tests/bdd/test_cart_bdd.py::test_calculate_the_price_of_a_product_in_the_cart[Claw Hammer-1]` | Trùng lỗi | Cùng nguyên nhân với `BUG-001`. |
+| `tests/bdd/test_cart_bdd.py::test_calculate_the_price_of_a_product_in_the_cart[Claw Hammer-2]` | Trùng lỗi | Cùng nguyên nhân với `BUG-001`. |
+| `tests/ui/test_network.py::test_home_empty_product_list_shows_no_results` | Trùng lỗi | Cùng nguyên nhân với `BUG-009`. |

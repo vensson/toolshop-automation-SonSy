@@ -6,11 +6,23 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = [pytest.mark.api, pytest.mark.regression]
 
 KEYWORDS = json.loads(
     (Path(__file__).parents[2] / "data" / "search_keywords.json")
     .read_text(encoding="utf-8")
 )
+
+
+@pytest.mark.smoke
+def test_status_endpoint_returns_toolshop(api):
+    """Goal: verify API service health status.
+    Precondition: Toolshop API is available.
+    Expected: HTTP 200 with app_name set to Toolshop."""
+    response = api.get("/status")
+
+    assert response.status == 200, response.text()
+    assert response.json()["app_name"] == "Toolshop"
 
 
 @pytest.mark.api

@@ -1,484 +1,147 @@
-
 # Toolshop Automation Testing – SonSy
 
 [![CI](https://github.com/vensson/toolshop-automation-SonSy/actions/workflows/ci.yml/badge.svg)](https://github.com/vensson/toolshop-automation-SonSy/actions)
 
-Dự án kiểm thử tự động website Toolshop bằng Python, Pytest và Playwright.
+Bộ kiểm thử tự động cho ứng dụng thương mại điện tử [Toolshop (Practice Software Testing)](https://practicesoftwaretesting.com) sử dụng **Python**, **Pytest**, **Playwright** và **pytest-bdd**, tổ chức theo mô hình **Page Object Model (POM)** và chạy CI/CD trên **GitHub Actions**.
 
-**Nhóm:** SonSy  
-**Giai đoạn:** Sprint 2B & Sprint 3  
-**Repository:** https://github.com/vensson/toolshop-automation-SonSy
+- **Repository:** https://github.com/vensson/toolshop-automation-SonSy
+- **Báo cáo lỗi BUGGY:** [docs/BUG_REPORT.md](docs/BUG_REPORT.md)
 
----
+## 1. Phân công công việc
 
-## 1. Giới thiệu dự án
+| Thành viên | Tài khoản GitHub | Phần phụ trách |
+|---|---|---|
+| Phan Văn Sơn | `vensson` | Khung dự án (`pages/`, `conftest.py`), Smoke/Regression/API/Route tests ban đầu, Cart BDD, Docker Compose (`toolshop/`), CI & BUGGY job (`ci.yml`), ảnh bằng chứng và báo cáo BUGGY ban đầu |
+| Hoàng Văn Sỹ | `Hoangvasy` | Review & merge Pull Request (#1, #2, #3, #5, #6, #7), sửa encoding `BUG_REPORT.md`, bổ sung tài liệu chạy PROD/BUGGY, hoàn thiện các test còn thiếu (thanh trượt giá, upload file có kiểm chứng AI, tab mới GitHub, phân trang, chính tả header, mock 500, API `/status`, password leak, login token) và chuẩn hóa bảng test case |
 
-Toolshop Automation Testing là dự án thực hành kiểm thử tự động website thương mại điện tử Toolshop.
+## 2. Hướng dẫn cài đặt và chạy
 
-Dự án áp dụng các kỹ thuật:
-
-- Kiểm thử giao diện người dùng (UI Testing).
-- Kiểm thử API (API Testing).
-- Kiểm thử theo hành vi (BDD).
-- Page Object Model (POM).
-- Kiểm thử hồi quy (Regression Testing).
-- Tích hợp liên tục (Continuous Integration).
-- Phân tích lỗi bằng Playwright Trace và báo cáo HTML.
-
-Trong Sprint 2B, nhóm tập trung xây dựng kịch bản BDD, triển khai CI và kiểm thử đa trình duyệt.
-
-Trong Sprint 3, nhóm mở rộng quy trình bằng cách chạy cùng bộ kiểm thử trên hai môi trường PROD và BUGGY nhằm phát hiện và báo cáo các lỗi chức năng.
-
-## 2. Thành viên và phân công
-
-| Thành viên | Vai trò được phân công |
-|---|---|
-| Phan Văn Sơn | Phát triển test tự động, BDD, cấu hình CI, chạy kiểm thử PROD và BUGGY |
-| Sỹ | Rà soát test case, phân tích lỗi nghiệp vụ, kiểm tra báo cáo và minh chứng |
-
-Bảng trên thể hiện phân công trách nhiệm của nhóm. Tiến độ và đóng góp thực tế được ghi nhận thông qua Git và Pull Request.
-
-## 3. Công nghệ sử dụng
-
-| Công nghệ | Vai trò |
-|---|---|
-| Python | Ngôn ngữ lập trình kiểm thử |
-| Pytest | Framework kiểm thử |
-| Playwright | Tự động hóa trình duyệt |
-| pytest-bdd | Triển khai kịch bản BDD |
-| Gherkin | Mô tả hành vi kiểm thử |
-| Page Object Model | Tổ chức và tái sử dụng mã kiểm thử |
-| Docker Compose | Khởi chạy môi trường Toolshop |
-| GitHub Actions | Tự động hóa CI |
-| pytest-html | Tạo báo cáo HTML |
-| Playwright Trace Viewer | Phân tích quá trình thực thi test |
-| Git và GitHub | Quản lý phiên bản và cộng tác |
-
----
-
-# PHẦN I – SPRINT 2B
-
-## 4. Mục tiêu Sprint 2B
-
-Sprint 2B tập trung vào:
-
-1. Xây dựng kịch bản kiểm thử theo cú pháp Gherkin.
-2. Sử dụng pytest-bdd để liên kết kịch bản với Python.
-3. Kiểm tra thành tiền sản phẩm với nhiều số lượng khác nhau.
-4. Áp dụng Page Object Model.
-5. Thiết lập môi trường bằng Docker Compose.
-6. Chạy kiểm thử trên Chromium, Firefox và WebKit.
-7. Thu thập báo cáo HTML và Playwright Trace.
-
-## 5. Nội dung kiểm thử BDD
-
-Nhóm sử dụng Scenario Outline để kiểm tra thành tiền của sản phẩm Claw Hammer trong giỏ hàng.
-
-### Quy trình kiểm thử
-
-1. Truy cập danh sách sản phẩm.
-2. Chọn sản phẩm Claw Hammer.
-3. Chọn số lượng sản phẩm.
-4. Thêm sản phẩm vào giỏ hàng.
-5. Kiểm tra tên, số lượng và giá.
-6. So sánh thành tiền thực tế với giá trị mong đợi.
-
-Công thức kiểm tra:
-
-**Thành tiền = Đơn giá × Số lượng**
-
-### Các trường hợp BDD
-
-| Test case | Sản phẩm | Số lượng | Thành tiền mong đợi |
-|---|---|---:|---:|
-| BDD-01 | Claw Hammer | 1 | $11.48 |
-| BDD-02 | Claw Hammer | 2 | $22.96 |
-
-### Kết quả Sprint 2B
-
-| Hạng mục | Kết quả |
-|---|---|
-| Bộ kiểm thử | 26 PASSED |
-| Kịch bản BDD | 2 PASSED trong lần chạy toàn bộ |
-| CI đa trình duyệt | Có minh chứng ba job thành công |
-
-Một lần chạy riêng bộ BDD từng gặp timeout khi tải trang. Kết quả này được ghi nhận trong Pull Request để theo dõi.
-
-### Minh chứng Sprint 2B
-
-**GitHub Actions – Ba trình duyệt thành công**
-
-![CI Green](docs/screenshots/ci-green.png)
-
-**Playwright Trace Viewer**
-
-![Trace Viewer](docs/screenshots/trace-viewer.png)
-
-**Pull Request Sprint 2B:**
-
-[PR #3 – BDD and CI Workflow](https://github.com/vensson/toolshop-automation-SonSy/pull/3)
-
----
-
-# PHẦN II – SPRINT 3
-
-## 6. Mục tiêu Sprint 3
-
-Sprint 3 tập trung vào kiểm thử hồi quy và phát hiện lỗi trên phiên bản BUGGY của Toolshop.
-
-Các mục tiêu chính:
-
-1. Giữ nguyên bộ kiểm thử đã xây dựng.
-2. Chạy bộ kiểm thử trên PROD.
-3. Chạy cùng bộ kiểm thử trên BUGGY.
-4. So sánh kết quả giữa hai môi trường.
-5. Phân tích các trường hợp thất bại.
-6. Ghi nhận lỗi và ảnh minh chứng.
-7. Hoàn thiện tài liệu và minh chứng sử dụng AI.
-
-Nguyên tắc đánh giá lỗi:
-
-- Test tương ứng PASS trên PROD.
-- Test FAIL trên BUGGY.
-- Có bằng chứng thực tế.
-- Lỗi phải phản ánh sai lệch chức năng hoặc quy tắc nghiệp vụ.
-- Nhiều test phát hiện cùng một nguyên nhân chỉ được tính là một lỗi độc lập.
-
-## 7. Hướng dẫn cài đặt và chạy kiểm thử
-
-### Bước 1: Clone repository
+### Cài đặt môi trường
 
 ```bash
 git clone https://github.com/vensson/toolshop-automation-SonSy.git
 cd toolshop-automation-SonSy
 ```
 
-### Bước 2: Tạo môi trường Python
-
-Trên macOS / Linux:
+**macOS / Linux:**
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+cp .env.example .env
 ```
 
-Trên Windows PowerShell:
+**Windows PowerShell:**
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-### Bước 3: Cài đặt thư viện
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-### Bước 4: Cài đặt trình duyệt Playwright
-
-```powershell
-python -m playwright install
-```
-
-### Bước 5: Cấu hình môi trường
-
-Sao chép `.env.example` thành `.env` (không commit `.env` chứa thông tin riêng tư hoặc token):
-
-```bash
-# macOS / Linux
-cp .env.example .env
-```
-
-```powershell
-# Windows PowerShell
+pip install -r requirements.txt
+playwright install chromium
 copy .env.example .env
 ```
 
-Dự án sử dụng các biến cấu hình:
-
-- `BASE_URL`: Địa chỉ ứng dụng Toolshop.
-- `API_URL`: Địa chỉ API.
-- `SPRINT`: Phiên bản ứng dụng cần kiểm thử (`sprint5` cho PROD, `sprint5-with-bugs` cho BUGGY trên Docker/CI).
-- `ROUTE_PREFIX`: Tiền tố đường dẫn của ứng dụng (trống với PROD, `/#` với BUGGY).
-
-### Bước 6: Khởi động ứng dụng
-
-Sử dụng Docker Compose theo cấu hình của repository để khởi động môi trường Toolshop.
-
-Đảm bảo ứng dụng và API đã sẵn sàng trước khi chạy test.
-
-### Bước 7: Chạy kiểm thử
-
-Chạy toàn bộ:
-
-```powershell
-pytest -v
-```
-
-Chạy BDD:
-
-```powershell
-pytest tests/bdd -v
-```
-
-Chạy API:
-
-```powershell
-pytest tests/api -v
-```
-
-Chạy UI:
-
-```powershell
-pytest tests/ui -v
-```
-
-Chạy trên Chromium:
-
-```powershell
-pytest tests/ui --browser chromium -v
-```
-
-### Chạy PROD và BUGGY
-
-**1. Chạy trên máy local với môi trường PROD (theo `.env` mặc định):**
+### Chạy kiểm thử trên PROD (môi trường chuẩn theo `.env`)
 
 ```bash
-pytest -v
+pytest -n 2 -v                        # chạy toàn bộ 35 test song song (35 passed)
+pytest -m smoke -v                    # chạy bộ smoke (5 passed)
+pytest -m api -v                      # chạy toàn bộ API tests (13 passed)
+pytest tests/bdd -v                   # chạy kịch bản BDD (2 passed)
+pytest tests/ui -n 2 -v               # chạy toàn bộ UI & route tests (20 passed)
 ```
 
-**2. Chạy trên máy local với môi trường BUGGY:**
+### Chạy kiểm thử trên BUGGY (tìm lỗi hồi quy)
 
-Trên macOS / Linux:
+**macOS / Linux:**
 
 ```bash
-BASE_URL=https://with-bugs.practicesoftwaretesting.com API_URL=https://api-with-bugs.practicesoftwaretesting.com ROUTE_PREFIX=/# pytest -v
+BASE_URL=https://with-bugs.practicesoftwaretesting.com \
+API_URL=https://api-with-bugs.practicesoftwaretesting.com \
+ROUTE_PREFIX=/# \
+pytest -n 2 --tracing retain-on-failure --screenshot only-on-failure --html=report-buggy.html --self-contained-html
 ```
 
-Trên Windows PowerShell:
+**Windows PowerShell:**
 
 ```powershell
-$env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="https://api-with-bugs.practicesoftwaretesting.com"; $env:ROUTE_PREFIX="/#"; pytest -v
+$env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"
+$env:API_URL="https://api-with-bugs.practicesoftwaretesting.com"
+$env:ROUTE_PREFIX="/#"
+pytest -n 2 --tracing retain-on-failure --screenshot only-on-failure --html=report-buggy.html --self-contained-html
 ```
 
-**3. Chạy trên CI (GitHub Actions + Docker Compose):**
+### Lý do chọn cấu hình chạy song song và rerun
 
-Workflow `.github/workflows/ci.yml` khởi chạy Toolshop cục bộ qua Docker (`SPRINT=sprint5` cho PROD, `SPRINT=sprint5-with-bugs` và `ROUTE_PREFIX=/#` cho BUGGY) và chạy cùng bộ kiểm thử để đối chiếu kết quả giữa hai môi trường.
-
-## 8. Continuous Integration – GitHub Actions
-
-Workflow:
-
-`.github/workflows/ci.yml`
-
-Quy trình CI:
-
-1. Checkout repository.
-2. Chuẩn bị Python và thư viện.
-3. Khởi động môi trường ứng dụng bằng Docker Compose.
-4. Cài đặt Playwright.
-5. Chạy kiểm thử.
-6. Tạo báo cáo.
-7. Lưu artifact.
-8. Đối chiếu kết quả PROD và BUGGY.
-
-### Các job kiểm thử
-
-| Job | Môi trường | Vai trò |
+| Ở đâu | Cấu hình | Vì sao chọn |
 |---|---|---|
-| test (chromium) | PROD | Kiểm thử trên Chromium |
-| test (firefox) | PROD | Kiểm thử trên Firefox |
-| test (webkit) | PROD | Kiểm thử trên WebKit |
-| regression on BUGGY | BUGGY | Phát hiện lỗi hồi quy |
-
-Job BUGGY được thiết kế để phát hiện các test thất bại có chủ đích, không phải status check bắt buộc để bảo vệ nhánh main.
-
-Ba job PROD là cơ sở đánh giá chất lượng bộ kiểm thử.
-
-## 9. Kết quả CI Sprint 3
-
-Kết quả từ GitHub Actions ngày 01/12/2026:
-
-| Môi trường | Passed | Failed | Error |
-|---|---:|---:|---:|
-| PROD – Chromium | 26 | 0 | 0 |
-| BUGGY | 15 | 10 | 1 |
-
-Ba job PROD trên Chromium, Firefox và WebKit đều thành công.
-
-Job BUGGY phát hiện 10 trường hợp FAIL và 1 ERROR.
-
-Các kết quả thất bại được phân tích để xác định lỗi độc lập, tránh tính trùng nhiều test cùng nguyên nhân.
-
-**Minh chứng:**
-
-[GitHub Actions Run #46633084402](https://github.com/vensson/toolshop-automation-SonSy/actions/runs/46633084402)
-
-## 10. Bảng test case Sprint 3
-
-| ID | Chức năng | Nội dung kiểm thử | PROD | BUGGY |
-|---|---|---|---|---|
-| TC-01 | Shopping Cart | Kiểm tra thành tiền dòng sản phẩm | PASS | FAIL |
-| TC-02 | Product Search | Tìm kiếm từ khóa wrench | PASS | FAIL |
-| TC-03 | Shopping Cart | Kiểm tra Continue Shopping | PASS | FAIL |
-| TC-04 | Login | Kiểm tra form đăng nhập trống | PASS | FAIL |
-| TC-05 | Add to Cart | Kiểm tra thông báo thêm sản phẩm | PASS | FAIL |
-
-### Các test tự động tương ứng
-
-**TC-01**
-
-`tests/ui/test_regression.py::test_cart_line_price_matches_quantity_times_unit_price`
-
-**TC-02**
-
-`tests/api/test_products_api.py::test_products_search_returns_matching_names[wrench]`
-
-**TC-03**
-
-`tests/ui/test_regression.py::test_cart_continue_shopping_returns_home`
-
-**TC-04**
-
-`tests/ui/test_regression.py::test_login_empty_form_shows_required_errors`
-
-**TC-05**
-
-`tests/ui/test_smoke.py::test_smoke_add_claw_hammer_to_cart`
-
-## 11. Báo cáo lỗi Sprint 3
-
-Nhóm ghi nhận 5 lỗi ứng viên từ quá trình đối chiếu PROD và BUGGY.
-
-| Mã lỗi | Mô tả | Mức độ dự kiến |
-|---|---|---|
-| BUG-001 | Thành tiền dòng sản phẩm hiển thị sai | High |
-| BUG-002 | Tìm kiếm trả về sản phẩm không phù hợp | Medium |
-| BUG-003 | Thiếu nút Continue Shopping | Medium |
-| BUG-004 | Form đăng nhập trống báo lỗi không phù hợp | Medium |
-| BUG-005 | Hiển thị thông báo lỗi khi thêm sản phẩm | Medium |
-
-### BUG-001: Thành tiền dòng sản phẩm
-
-Với Claw Hammer, đơn giá $11.48 và số lượng 2, thành tiền mong đợi là $22.96.
-
-Trên BUGGY, cột thành tiền dòng sản phẩm hiển thị $00.00 trong khi tổng giỏ hàng vẫn là $22.96.
-
-### BUG-002: Tìm kiếm sản phẩm
-
-Tìm kiếm `wrench` trả về cả Phillips Screwdriver và Circular Saw.
-
-Test kiểm tra điều kiện tên sản phẩm chứa từ khóa đã thất bại.
-
-### BUG-003: Continue Shopping
-
-Trang giỏ hàng không hiển thị nút Continue Shopping như test mong đợi.
-
-### BUG-004: Login Validation
-
-Khi gửi form đăng nhập trống, ứng dụng hiển thị `Invalid email or password` thay vì thông báo yêu cầu nhập các trường bắt buộc.
-
-### BUG-005: Add to Cart
-
-Khi thêm Claw Hammer vào giỏ, test ghi nhận thông báo `Oeps, something went wrong.` thay vì thông báo thành công.
-
-Bằng chứng hiện tại phản ánh lỗi thông báo, chưa chứng minh thao tác thêm vào giỏ hoàn toàn thất bại.
-
-### Báo cáo chi tiết
-
-[BUG_REPORT.md – Xem các bước tái hiện và ảnh minh chứng](docs/BUG_REPORT.md)
-
-Các lỗi được ghi nhận là ứng viên dựa trên kết quả kiểm thử và cần đối chiếu đặc tả nghiệp vụ trước khi xác nhận cuối cùng.
-
-## 12. Minh chứng Sprint 3
-
-### 12.1. Kết quả GitHub Actions
-
-[GitHub Actions – PROD và BUGGY](https://github.com/vensson/toolshop-automation-SonSy/actions/runs/46633084402)
-
-### 12.2. Ảnh minh chứng lỗi
-
-**BUG-001 – Thành tiền dòng sản phẩm**
-
-![BUG-001](docs/screenshots/bugs/BUG-001.png)
-
-**BUG-002 – Tìm kiếm sản phẩm**
-
-![BUG-002](docs/screenshots/bugs/BUG-002.png)
-
-**BUG-003 – Continue Shopping**
-
-![BUG-003](docs/screenshots/bugs/BUG-003.png)
-
-**BUG-004 – Login Validation**
-
-![BUG-004](docs/screenshots/bugs/BUG-004.png)
-
-**BUG-005 – Add to Cart**
-
-![BUG-005](docs/screenshots/bugs/BUG-005.png)
-
-### 12.3. Playwright Trace
-
-Các trace của test thất bại được lưu trong artifact `report-buggy`.
-
-Trace Viewer hỗ trợ phân tích:
-
-- Các thao tác trên giao diện.
-- Trạng thái trang khi test thất bại.
-- Thông báo lỗi.
-- Quá trình thực thi test.
-
-## 13. Sử dụng AI và đánh giá kết quả
-
-Nhóm sử dụng ChatGPT để hỗ trợ:
-
-- Phân tích log pytest.
-- Đối chiếu kết quả PROD và BUGGY.
-- Đề xuất cách phân loại lỗi.
-- Soạn thảo nội dung báo cáo.
-- Rà soát cách mô tả kết quả kiểm thử.
-
-AI đóng vai trò hỗ trợ phân tích và soạn thảo. Kết quả được kiểm tra lại dựa trên test, log và ảnh minh chứng.
-
-### Quy trình hai commit
-
-**Commit 1 – Bản đề xuất ban đầu của AI**
-
-[a3e8878 – Initial AI-generated README draft](https://github.com/vensson/toolshop-automation-SonSy/commit/a3e8878)
-
-**Commit 2 – Bản rà soát và hiệu chỉnh**
-
-[6a26f0a – Review and correct AI-generated README](https://github.com/vensson/toolshop-automation-SonSy/commit/6a26f0a)
-
-### Bảng đánh giá và hiệu chỉnh AI
-
-| Nội dung AI đề xuất | Vấn đề | Cách hiệu chỉnh |
-|---|---|---|
-| 10 test FAIL tương ứng 10 lỗi | Nhiều test có thể phát hiện cùng một lỗi | Gộp các test cùng nguyên nhân |
-| Thành tiền giỏ hàng bằng $0.00 | Dễ hiểu nhầm toàn bộ tổng giỏ hàng sai | Xác định chỉ cột thành tiền dòng sản phẩm sai |
-| Thêm sản phẩm vào giỏ thất bại | Chưa có đủ bằng chứng thao tác thất bại | Mô tả là lỗi thông báo phản hồi |
-| 5 lỗi đều được xác nhận | Kết quả FAIL chưa đủ xác nhận lỗi nghiệp vụ | Ghi nhận lỗi ứng viên và tiếp tục đối chiếu đặc tả |
-
-### Bài học từ việc sử dụng AI
-
-AI giúp tiết kiệm thời gian phân tích log và chuẩn bị tài liệu, nhưng không thay thế quá trình xác minh.
-
-Nhóm cần kiểm tra lại kết quả bằng chứng thực tế và không kết luận một lỗi chỉ dựa vào thông báo FAIL.
-
----
-
-## 14. Pull Request và liên kết dự án
-
-| Nội dung | Liên kết |
-|---|---|
-| Repository | [Toolshop Automation – SonSy](https://github.com/vensson/toolshop-automation-SonSy) |
-| GitHub Actions | [Xem workflow](https://github.com/vensson/toolshop-automation-SonSy/actions) |
-| Sprint 2B | [Pull Request #3](https://github.com/vensson/toolshop-automation-SonSy/pull/3) |
-| Sprint 3 | [Pull Request #7](https://github.com/vensson/toolshop-automation-SonSy/pull/7) |
-| Báo cáo lỗi | [BUG_REPORT.md](docs/BUG_REPORT.md) |
-
----
-
-**Automation Testing – Sprint 2B & Sprint 3 | Nhóm SonSy**
+| Máy cá nhân (site công khai) | `-n 2` (tối đa `-n 4`) | Nhanh hơn chạy tuần tự; tránh `-n auto` mở quá nhiều trình duyệt vào site công khai gây nghẽn / rate-limit hoặc `Page.goto: Timeout`. |
+| CI, job `test` (PROD) | `-n 2 --reruns 1` | Runner GitHub có 2 nhân CPU (`-n 2`). Chạy lại 1 lần để vượt nhiễu mạng tạm thời; đỏ cả 2 lần mới là lỗi thật. |
+| CI, job `buggy` (BUGGY) | `-n 2` (không rerun) | Lỗi thật trên BUGGY không tự biến mất khi chạy lại, bỏ rerun giúp job chạy nhanh và phản ánh đúng lỗi. |
+
+## 3. Bảng test case (35 test cases)
+
+| ID | Chức năng | Mô tả | Các bước thực hiện | Input data | Kết quả mong đợi |
+|---|---|---|---|---|---|
+| TC-UI-01 | Tìm kiếm | Smoke: tìm sản phẩm `pliers` | Mở `/` → nhập `pliers` và bấm Search → kiểm tra caption và tên SP | `pliers` | Mọi tên sản phẩm hiển thị chứa `pliers` |
+| TC-UI-02 | Giỏ hàng | Smoke: thêm 3 `Claw Hammer` vào giỏ | Mở `/` → mở `Claw Hammer` → nhập qty `3` → bấm Add to cart | `Claw Hammer`, qty `3` | Toast báo thành công và badge giỏ hàng hiện `3` |
+| TC-UI-03 | Xác thực | Smoke: đăng nhập sai bằng email không tồn tại | Mở `/auth/login` → nhập email lạ + mật khẩu sai → bấm Login | `nobody-here@example.com` | Hiện `Invalid email or password`, giữ URL `/auth/login` |
+| TC-UI-04 | Liên hệ | Smoke: gửi form liên hệ trống | Mở `/contact` → không điền gì → bấm Send | *(trống)* | Hiện lỗi `Subject is required` và `Message is required` |
+| TC-UI-05 | Tìm kiếm | Tìm từ khóa không tồn tại | Mở `/` → tìm `xyznonexistent123` → kiểm tra thông báo | `xyznonexistent123` | Hiện `There are no products found.` và 0 thẻ sản phẩm |
+| TC-UI-06 | Sắp xếp | Sắp xếp sản phẩm theo giá tăng dần | Mở `/` → chọn `price,asc` → đọc danh sách giá | `price,asc` | Danh sách giá hiển thị theo thứ tự tăng dần |
+| TC-UI-07 | Bộ lọc | Lọc theo danh mục `Hammer` | Mở `/` → tích checkbox `Hammer` → kiểm tra tên SP | `Hammer` | Mọi tên sản phẩm hiển thị chứa `hammer` |
+| TC-UI-08 | Bộ lọc (Thanh trượt) | Thanh trượt giá tối đa `$20` | Mở `/` → nhấn `PageDown` 4 lần ở nút phải slider → kiểm tra giá | `presses=4` (`max=20`) | Slider ghi `20` và mọi sản phẩm hiển thị có giá `<= 20` |
+| TC-UI-09 | Chi tiết SP | Kiểm tra tên và đơn giá sản phẩm | Mở `/` → mở `Claw Hammer` → kiểm tra tên và giá | `Claw Hammer` | Tên đúng `Claw Hammer`, đơn giá `> 0` |
+| TC-UI-10 | Giỏ hàng | Kiểm tra thành tiền dòng sản phẩm | Mở `Claw Hammer` → thêm qty `2` → mở `/checkout` | `Claw Hammer`, qty `2` | Thành tiền dòng bằng `đơn giá × 2` |
+| TC-UI-11 | Giỏ hàng | Điều hướng nút `Continue Shopping` | Thêm `Claw Hammer` → chờ badge `1` → mở giỏ → bấm Continue Shopping | `Claw Hammer` | Quay lại `/` và hiển thị lưới sản phẩm |
+| TC-UI-12 | Xác thực | Form đăng nhập trống | Mở `/auth/login` → bấm Login khi để trống | *(trống)* | Hiện `Email is required` và `Password is required` |
+| TC-UI-13 | Tài khoản | Tái sử dụng phiên đăng nhập (`storage_state`) | Dùng fixture `logged_in_page` mở `/account` | `auth_state` (`test_user`) | Tiêu đề `My account`, menu hiện `QA Bot` |
+| TC-UI-14 | Điều hướng | Kiểm tra chính tả nhãn Header và nút Search | Mở `/` → kiểm tra text link Contact và nút Search | *(không)* | Link menu ghi `Contact`, nút tìm kiếm ghi `Search` |
+| TC-UI-15 | Điều hướng (Tab mới) | Link GitHub chân trang mở tab mới | Mở `/` → bấm link `GitHub` ở footer | *(không)* | Tab mới mở repo `practice-software-testing`, tab cũ còn nguyên |
+| TC-UI-16 | Phân trang | Hiển thị nút sang trang khi danh mục > 1 trang | Gọi API kiểm tra `total > per_page` → mở `/` | *(không)* | Nút `pagination-next` hiển thị |
+| TC-UI-17 | Liên hệ (Tải tệp lên) | Từ chối tệp đính kèm không rỗng | Mở `/contact` → điền đủ form → đính kèm `note.txt` có chữ → bấm Send | `note.txt` (`"not empty"`) | Hiện đúng 1 lỗi `File should be empty.` |
+| TC-UI-18 | Route / Mock | Chặn tải ảnh nhưng trang vẫn hiển thị SP | Dùng `page.route` abort request ảnh → mở `/` | Regex đuôi ảnh | Lưới sản phẩm vẫn hiện và đã chặn request ảnh |
+| TC-UI-19 | Route / Mock | Giả lập danh sách sản phẩm rỗng | Mock `/products` trả `EMPTY_PAGE` → mở `/` | `EMPTY_PAGE` (`total: 0`) | Hiện `There are no products found.` và 0 thẻ sản phẩm |
+| TC-UI-20 | Route / Mock | Giả lập API `/products` lỗi `500` | Mock `/products` trả HTTP `500` → mở `/` | `status=500` | 0 thẻ sản phẩm và ô tìm kiếm vẫn nhập được |
+| TC-API-01 | Health | Smoke: kiểm tra API hoạt động | Gọi `GET /status` | *(không)* | HTTP `200`, `app_name == "Toolshop"` |
+| TC-API-02 | Products | Kiểm tra cấu trúc JSON danh sách SP | Gọi `GET /products?page=1` | `page=1` | HTTP `200`, đủ khóa phân trang, mỗi SP có `id`, `name`, `price > 0` |
+| TC-API-03 | Search API | Tìm kiếm từ khóa `pliers` (JSON data-driven) | Đọc `data/search_keywords.json` → gọi `GET /products/search?q=pliers` | `pliers` | HTTP `200`, có kết quả và mọi tên chứa `pliers` |
+| TC-API-04 | Search API | Tìm kiếm từ khóa `hammer` (JSON data-driven) | Đọc `data/search_keywords.json` → gọi `GET /products/search?q=hammer` | `hammer` | HTTP `200`, có kết quả và mọi tên chứa `hammer` |
+| TC-API-05 | Search API | Tìm kiếm từ khóa `saw` (JSON data-driven) | Đọc `data/search_keywords.json` → gọi `GET /products/search?q=saw` | `saw` | HTTP `200`, có kết quả và mọi tên chứa `saw` |
+| TC-API-06 | Search API | Tìm kiếm từ khóa `wrench` (JSON data-driven) | Đọc `data/search_keywords.json` → gọi `GET /products/search?q=wrench` | `wrench` | HTTP `200`, có kết quả và mọi tên chứa `wrench` |
+| TC-API-07 | Error 4xx | Truy cập endpoint cần quyền không có token | Gọi `GET /users/me` không gửi header token | `/users/me` | HTTP `401` |
+| TC-API-08 | Error 4xx | Truy cập sản phẩm không tồn tại | Gọi `GET /products/does-not-exist` | `/products/does-not-exist` | HTTP `404` |
+| TC-API-09 | Users | Validation khi đăng ký body rỗng | Gọi `POST /users/register` với `{}` | `{}` | HTTP `422`, có lỗi `email` và `password` |
+| TC-API-10 | Users | Phản hồi đăng ký không lộ mật khẩu | Gọi `POST /users/register` bằng tài khoản ngẫu nhiên | `new_email()`, `strong_password()` | HTTP `201`, không có khóa `password` trong JSON |
+| TC-API-11 | Auth | Đăng nhập lấy bearer token | Gọi `POST /users/login` bằng `test_user` | `test_user` | HTTP `200`, `token_type == "bearer"`, có `access_token` |
+| TC-API-12 | Users | Lấy thông tin cá nhân bằng token | Gọi `GET /users/me` kèm `auth_headers` | `auth_headers` | HTTP `200`, email trùng `test_user["email"]` |
+| TC-API-13 | Cart | Thêm sản phẩm số lượng 2 vào giỏ qua API | Tạo giỏ `POST /carts` → `POST /carts/{id}` → `GET /carts/{id}` | Product đầu tiên, qty `2` | Lưu đúng 1 item với `quantity == 2` |
+| TC-BDD-01 | Giỏ hàng | Scenario Outline tính tiền `Claw Hammer` qty `1` | Mở `/` → mở `Claw Hammer` → thêm qty `1` → mở giỏ | `Claw Hammer`, qty `1` | Giỏ chứa `Claw Hammer`, tiền dòng và tổng = `đơn giá × 1` |
+| TC-BDD-02 | Giỏ hàng | Scenario Outline tính tiền `Claw Hammer` qty `2` | Mở `/` → mở `Claw Hammer` → thêm qty `2` → mở giỏ | `Claw Hammer`, qty `2` | Giỏ chứa `Claw Hammer`, tiền dòng và tổng = `đơn giá × 2` |
+
+## 4. Kết quả CI và Trace Viewer
+
+**CI xanh cả 3 trình duyệt (`chromium`, `firefox`, `webkit`):**
+
+![CI xanh](docs/screenshots/ci-green.png)
+
+**Playwright Trace Viewer:**
+
+![Trace Viewer](docs/screenshots/trace-viewer.png)
+
+## 5. Sử dụng AI
+
+Nhóm có sử dụng AI hỗ trợ viết test upload tệp đính kèm (`tests/ui/test_contact_upload.py`) và tổng hợp tài liệu, áp dụng quy trình 2 commit (commit bản AI sinh nguyên vẹn trước → soát lỗi theo bảng kiểm tra → sửa và commit lần hai):
+
+| Test / Nội dung | Công cụ | AI viết gì | Sai ở đâu | Nhóm sửa thành | Commit |
+|---|---|---|---|---|---|
+| `test_contact_attachment_with_content_is_rejected` (`tests/ui/test_contact_upload.py`) | Antigravity AI Agent | Sinh test gửi file `note.txt` có nội dung qua `ContactPage` | Thiếu `pytestmark` (`ui`, `regression`), thiếu docstring 3 ý, dùng `assert contact.errors.first.is_visible()` (không tự chờ và không kiểm tra chữ lỗi) | Thêm `pytestmark`, bổ sung docstring 3 ý (`Goal`, `Precondition`, `Expected`), siết assertion thành `expect(contact.errors).to_have_text(["File should be empty."])` | `dd47175` (AI draft) → `ed314be` (sửa) |
+| Phân tích log & soạn thảo tài liệu Sprint 3 (`README.md`) | ChatGPT | Phân tích log pytest BUGGY, đề xuất phân loại lỗi và bản nháp README | Gộp nhầm 10 fail thành 10 lỗi; ghi dễ hiểu nhầm tổng giỏ hàng sai `$0.00`; chưa phân biệt lỗi thông báo toast với thất bại thêm giỏ | Gộp các test cùng nguyên nhân thành lỗi độc lập; phân tách rõ cột dòng `$00.00` vs tổng `$22.96`; mô tả đúng lỗi thông báo toast | `a3e8878` (AI draft) → `6a26f0a` (sửa) |
+
+## 6. Báo cáo lỗi trên BUGGY
+
+Chạy nguyên bộ 35 test trên hai môi trường (không sửa test và assertion):
+- **PROD (`-n 2`)**: `35 passed, 0 failed`
+- **BUGGY (`-n 2`)**: `19 passed, 15 failed, 1 error` → ghi nhận **11 lỗi thật độc lập** (`BUG-001`..`BUG-011`) kèm ảnh bằng chứng và bảng phân loại *Không tính* tại [docs/BUG_REPORT.md](docs/BUG_REPORT.md).

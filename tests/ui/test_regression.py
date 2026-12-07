@@ -26,7 +26,7 @@ def test_search_unknown_keyword_shows_no_results(page):
 
     home.search("xyznonexistent123")
 
-    expect(home.no_results).to_be_visible()
+    expect(home.no_results).to_have_text("There are no products found.")
     expect(home.product_names).to_have_count(0)
 
 
@@ -56,13 +56,13 @@ def test_sort_products_by_price_ascending(page):
 
 
 # =========================================================
-# TEST 03 - FILTER HAMMER CATEGORY (DEBUG)
+# TEST 03 - FILTER HAMMER CATEGORY
 # =========================================================
 
 @pytest.mark.ui
 @pytest.mark.regression
 def test_filter_hammer_category_shows_matching_products(page):
-    """Goal: inspect Hammer category filtering.
+    """Goal: verify Hammer category filtering.
     Precondition: product categories are available.
     Expected: filtered products match the Hammer category."""
 
@@ -74,14 +74,6 @@ def test_filter_hammer_category_shows_matching_products(page):
     expect(home.product_names.first).to_be_visible()
 
     names = home.product_names.all_inner_texts()
-
-    print("\n========== HAMMER FILTER RESULTS ==========")
-
-    for index, name in enumerate(names, start=1):
-        print(f"{index}. {name}")
-
-    print(f"Total products: {len(names)}")
-    print("===========================================")
 
     assert names, "No products found after filtering"
 
@@ -171,6 +163,7 @@ def test_cart_continue_shopping_returns_home(page):
     product = home.open_product("Claw Hammer")
 
     product.add_to_cart()
+    expect(product.cart_quantity).to_have_text("1")
 
     cart = product.go_to_cart()
 
@@ -200,8 +193,8 @@ def test_login_empty_form_shows_required_errors(page):
 
     login.submit_button.click()
 
-    expect(login.email_error).to_be_visible()
-    expect(login.password_error).to_be_visible()
+    expect(login.email_error).to_have_text("Email is required")
+    expect(login.password_error).to_have_text("Password is required")
 
 
 # =========================================================

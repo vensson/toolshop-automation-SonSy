@@ -1,11 +1,13 @@
 
+"""BDD step definitions for shopping cart price calculation."""
+
 import pytest
 from pytest_bdd import scenarios, given, when, then, parsers
 from playwright.sync_api import expect
 
 from pages.home_page import HomePage
 
-pytestmark = [pytest.mark.bdd, pytest.mark.ui]
+pytestmark = [pytest.mark.bdd, pytest.mark.ui, pytest.mark.regression]
 
 scenarios("cart.feature")
 

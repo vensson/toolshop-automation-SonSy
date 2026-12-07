@@ -3,6 +3,8 @@
 
 import pytest
 
+pytestmark = [pytest.mark.api, pytest.mark.regression]
+
 
 @pytest.fixture
 def new_cart(api):

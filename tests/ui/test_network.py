@@ -1,4 +1,3 @@
-
 """Sprint 2 - Network routing and API mocking tests."""
 
 import json
@@ -7,10 +6,9 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from pages.home_page import HomePage
+from pages.home_page import PRODUCT_LIST, HomePage
 
-
-PRODUCT_LIST = re.compile(r"/products(\?.*)?$")
+pytestmark = [pytest.mark.ui, pytest.mark.regression]
 
 EMPTY_PAGE = {
     "current_page": 1,
@@ -23,7 +21,6 @@ EMPTY_PAGE = {
 }
 
 
-@pytest.mark.ui
 def test_home_without_images_still_lists_products(page):
     """Goal: verify the page works without images.
     Precondition: image requests are blocked.
@@ -47,7 +44,6 @@ def test_home_without_images_still_lists_products(page):
     assert blocked, "No image requests were blocked"
 
 
-@pytest.mark.ui
 def test_home_empty_product_list_shows_no_results(page):
     """Goal: verify the empty product list interface.
     Precondition: product API returns an empty list.
@@ -69,3 +65,23 @@ def test_home_empty_product_list_shows_no_results(page):
     )
 
     expect(home.product_names).to_have_count(0)
+
+
+def test_home_when_product_api_fails_page_stays_usable(page):
+    """Goal: verify resilience when the product list API returns HTTP 500.
+    Precondition: product list endpoint is mocked to fail with status 500.
+    Expected: zero product cards render and the search box stays editable."""
+
+    page.route(
+        PRODUCT_LIST,
+        lambda route: route.fulfill(
+            status=500,
+            content_type="application/json",
+            body=json.dumps({"message": "Internal Server Error"}),
+        ),
+    )
+
+    home = HomePage(page).open()
+
+    expect(home.product_names).to_have_count(0)
+    expect(home.search_box).to_be_editable()
